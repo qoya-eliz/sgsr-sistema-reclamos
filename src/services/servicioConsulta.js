@@ -1,6 +1,7 @@
 const reclamoDAO = require('../dao/reclamoDAO');
 const historialReclamoDAO = require('../dao/historialReclamoDAO');
 const respuestaDAO = require('../dao/respuestaDAO');
+const solicitudSubsanacionDAO = require('../dao/solicitudSubsanacionDAO');
 const ErrorNegocio = require('./ErrorNegocio');
 
 // Mensaje único: no revela si falló el código o el documento
@@ -18,7 +19,8 @@ const TITULO_ESTADO = {
 };
 
 const servicioConsulta = {
-    async consultar({ codigo, documento }) {
+    // Valida código y documento; también lo usa CU03
+    async validarAcceso({ codigo, documento }) {
         const codigoLimpio = typeof codigo === 'string' ? codigo.trim().toUpperCase() : '';
         const documentoLimpio = typeof documento === 'string' ? documento.trim().toUpperCase() : '';
         if (!codigoLimpio || !documentoLimpio) {
@@ -29,6 +31,11 @@ const servicioConsulta = {
         if (!reclamo || reclamo.numeroDocumento.toUpperCase() !== documentoLimpio) {
             throw new ErrorNegocio(MENSAJE_NO_ENCONTRADO, 404);
         }
+        return reclamo;
+    },
+
+    async consultar(datos) {
+        const reclamo = await this.validarAcceso(datos);
 
         // Solo los eventos que cambian de estado, sin personal ni detalles internos
         const historial = await historialReclamoDAO.listarPorReclamo(reclamo.idReclamo);
@@ -49,8 +56,20 @@ const servicioConsulta = {
             fechaVencimiento: reclamo.fechaVencimiento,
             fechaCierre: reclamo.fechaCierre,
             lineaTiempo,
-            respuesta: null
+            respuesta: null,
+            subsanacion: null
         };
+
+        // CU03: el cliente ve lo que se le solicitó
+        if (reclamo.estado === 'EN_OBSERVACION') {
+            const solicitud = await solicitudSubsanacionDAO.buscarPendientePorReclamo(reclamo.idReclamo);
+            if (solicitud) {
+                resultado.subsanacion = {
+                    detalleRequerido: solicitud.detalleRequerido,
+                    fechaSolicitud: solicitud.fechaSolicitud
+                };
+            }
+        }
 
         if (reclamo.estado === 'CERRADO') {
             const respuesta = await respuestaDAO.buscarAprobadaPorReclamo(reclamo.idReclamo);

@@ -3,9 +3,12 @@ const { obtenerEjecutor } = require('../config/conexionBD');
 const evidenciaDAO = {
     async insertar(datos, conexion) {
         const [resultado] = await obtenerEjecutor(conexion).execute(
-            `INSERT INTO evidencia (id_reclamo, nombre_original, ruta_archivo, tipo_archivo, tamano_bytes)
-             VALUES (?, ?, ?, ?, ?)`,
-            [datos.idReclamo, datos.nombreOriginal, datos.rutaArchivo, datos.tipoArchivo, datos.tamanoBytes]
+            `INSERT INTO evidencia (id_reclamo, id_solicitud, nombre_original, ruta_archivo, tipo_archivo, tamano_bytes)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [
+                datos.idReclamo, datos.idSolicitud || null, datos.nombreOriginal,
+                datos.rutaArchivo, datos.tipoArchivo, datos.tamanoBytes
+            ]
         );
         return resultado.insertId;
     },

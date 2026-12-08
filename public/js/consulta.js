@@ -58,8 +58,67 @@ function mostrarSeguimiento(datos) {
     document.getElementById('seguimientoQueSigue').textContent = TEXTO_QUE_SIGUE[datos.estado];
     dibujarLineaTiempo(document.getElementById('lineaTiempoCompleta'), eventos, datos.estado !== 'CERRADO');
     document.getElementById('botonVerRespuesta').classList.toggle('d-none', !datos.respuesta);
+    mostrarSubsanacion(datos.subsanacion);
     mostrarVista('vistaSeguimiento');
 }
+
+// CU03: muestra lo solicitado y el formulario
+function mostrarSubsanacion(subsanacion) {
+    document.getElementById('bloqueSubsanacion').classList.toggle('d-none', !subsanacion);
+    document.getElementById('alertaSubsanacion').classList.add('d-none');
+    document.getElementById('formularioSubsanacion').reset();
+    if (subsanacion) {
+        document.getElementById('exitoSubsanacion').classList.add('d-none');
+        document.getElementById('detalleSubsanacion').textContent = subsanacion.detalleRequerido;
+        document.getElementById('fechaSubsanacion').textContent = apiCliente.formatearFechaHora(subsanacion.fechaSolicitud);
+    }
+}
+
+const TAMANO_MAXIMO_SUBSANACION = 5 * 1024 * 1024;
+
+async function enviarSubsanacion(evento) {
+    evento.preventDefault();
+    const alerta = document.getElementById('alertaSubsanacion');
+    const boton = document.getElementById('botonSubsanar');
+    const archivos = Array.from(document.getElementById('archivosSubsanacion').files);
+    alerta.classList.add('d-none');
+
+    // Validación previa en el navegador
+    let error = '';
+    if (!archivos.length) {
+        error = 'Adjunta al menos un archivo PDF o JPG.';
+    } else if (archivos.some((a) => !/\.(pdf|jpe?g)$/i.test(a.name))) {
+        error = 'Solo se permiten archivos PDF o JPG.';
+    } else if (archivos.some((a) => a.size > TAMANO_MAXIMO_SUBSANACION)) {
+        error = 'Cada archivo debe pesar como máximo 5 MB.';
+    }
+    if (error) {
+        alerta.textContent = error;
+        alerta.classList.remove('d-none');
+        return;
+    }
+
+    const formulario = new FormData();
+    formulario.append('codigo', datosConsulta.codigo);
+    formulario.append('documento', datosConsulta.documento);
+    archivos.forEach((archivo) => formulario.append('evidencias', archivo));
+
+    boton.disabled = true;
+    try {
+        await apiCliente.llamar('/api/publico/reclamos/subsanacion', { metodo: 'POST', cuerpo: formulario });
+        await consultar(datosConsulta.codigo, datosConsulta.documento);
+        const exito = document.getElementById('exitoSubsanacion');
+        exito.textContent = 'Recibimos tu información. Tu reclamo continuará en atención.';
+        exito.classList.remove('d-none');
+    } catch (errorEnvio) {
+        alerta.textContent = errorEnvio.message;
+        alerta.classList.remove('d-none');
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+document.getElementById('formularioSubsanacion').addEventListener('submit', enviarSubsanacion);
 
 function mostrarRespuesta(datos) {
     const respuesta = datos.respuesta;

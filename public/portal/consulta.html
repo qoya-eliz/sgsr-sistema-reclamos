@@ -104,6 +104,19 @@
                     </div>
                 </div>
                 <div class="col-lg-5">
+                    <!-- CU03: subsanar observación -->
+                    <div class="tarjeta mb-3 d-none" id="bloqueSubsanacion">
+                        <h2 class="h5"><i class="bi bi-exclamation-circle"></i> Información adicional requerida</h2>
+                        <p class="small texto-suave mb-1">Solicitado el <span id="fechaSubsanacion"></span></p>
+                        <p class="campo-lectura" id="detalleSubsanacion" style="white-space:pre-line"></p>
+                        <form id="formularioSubsanacion" novalidate>
+                            <label class="form-label small fw-semibold" for="archivosSubsanacion">Adjunta los documentos (PDF o JPG, máximo 5 MB cada uno)</label>
+                            <input class="form-control mb-2" id="archivosSubsanacion" type="file" accept=".pdf,.jpg,.jpeg" multiple>
+                            <div class="alert alert-danger d-none" id="alertaSubsanacion" role="alert"></div>
+                            <button type="submit" class="btn btn-principal w-100" id="botonSubsanar"><i class="bi bi-upload"></i> Subsanar observación</button>
+                        </form>
+                    </div>
+                    <div class="alert alert-success d-none" id="exitoSubsanacion" role="status"></div>
                     <div class="tarjeta-verde mb-3">
                         <h2 class="h5"><i class="bi bi-chat-dots"></i> ¿Qué sigue?</h2>
                         <p class="mb-0 texto-suave" id="seguimientoQueSigue"></p>

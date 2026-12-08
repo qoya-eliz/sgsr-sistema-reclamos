@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reportes de reclamos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/estilos.css" rel="stylesheet">
+</head>
+<body>
+    <div class="contenedor-panel">
+        <aside class="menu-lateral" id="menuLateral"></aside>
+        <div class="zona-principal">
+            <header class="barra-superior" id="barraSuperior"></header>
+            <main class="contenido-panel">
+                <h1 class="titulo-pagina mb-1">Reportes de reclamos</h1>
+                <p class="texto-suave">Genera reportes agregados por periodo, categoría y área. No incluyen datos personales del reclamante.</p>
+
+                <!-- Filtros del reporte -->
+                <form class="tarjeta mb-3" id="formularioReporte" novalidate>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label small fw-semibold etiqueta-obligatoria" for="tipoReporte">Reporte</label>
+                            <select class="form-select" id="tipoReporte">
+                                <option value="categoria-estado">Reclamos por categoría y estado</option>
+                                <option value="tiempos">Tiempos de atención</option>
+                                <option value="vencimiento">Vencidos y próximos a vencer</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg">
+                            <label class="form-label small fw-semibold etiqueta-obligatoria" for="filtroDesde">Desde</label>
+                            <input class="form-control" id="filtroDesde" type="date">
+                        </div>
+                        <div class="col-sm-6 col-lg">
+                            <label class="form-label small fw-semibold etiqueta-obligatoria" for="filtroHasta">Hasta</label>
+                            <input class="form-control" id="filtroHasta" type="date">
+                        </div>
+                        <div class="col-sm-6 col-lg">
+                            <label class="form-label small fw-semibold" for="filtroCategoria">Categoría</label>
+                            <select class="form-select" id="filtroCategoria"><option value="">Todas</option></select>
+                        </div>
+                        <div class="col-sm-6 col-lg">
+                            <label class="form-label small fw-semibold" for="filtroArea">Área</label>
+                            <select class="form-select" id="filtroArea"><option value="">Todas</option></select>
+                        </div>
+                        <div class="col-sm-6 col-lg-2 d-none" id="columnaDias">
+                            <label class="form-label small fw-semibold" for="diasAnticipacion">Días hábiles de anticipación</label>
+                            <input class="form-control" id="diasAnticipacion" type="number" min="0" max="30" value="3">
+                        </div>
+                        <div class="col-12 col-lg-auto">
+                            <button type="submit" class="btn btn-principal w-100"><i class="bi bi-bar-chart"></i> Generar</button>
+                        </div>
+                    </div>
+                </form>
+
+                <section class="tarjeta">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h2 class="h5 mb-0" id="tituloReporte">Resultado</h2>
+                        <button type="button" class="btn btn-contorno btn-sm" id="botonCsv" disabled><i class="bi bi-filetype-csv"></i> Exportar a CSV</button>
+                    </div>
+                    <p class="small texto-suave" id="notaReporte"></p>
+                    <div class="alert alert-danger d-none" id="alertaReporte" role="alert"></div>
+                    <div class="alert alert-info d-none" id="avisoReporte" role="status"></div>
+                    <div class="table-responsive">
+                        <table class="table tabla-panel align-middle">
+                            <thead><tr id="encabezadoReporte"></tr></thead>
+                            <tbody id="cuerpoReporte"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/apiCliente.js"></script>
+    <script src="/js/panel.js"></script>
+    <script src="/js/reportes.js"></script>
+</body>
+</html>

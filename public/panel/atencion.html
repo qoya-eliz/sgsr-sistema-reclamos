@@ -62,9 +62,9 @@
                             <button type="button" class="btn btn-principal w-100 py-2" id="botonIniciarAtencion"><i class="bi bi-play"></i> Iniciar atención</button>
                             <p class="small texto-suave mt-2 mb-3"><i class="bi bi-info-circle"></i> Al iniciar, quedarás como responsable y el estado pasará a En atención.</p>
                             <hr>
-                            <!-- CU08 queda fuera del MVP: botón visible pero deshabilitado -->
-                            <button type="button" class="btn btn-contorno w-100 py-2" disabled><i class="bi bi-file-earmark-plus"></i> Solicitar subsanación</button>
-                            <p class="small texto-suave mt-2 mb-3"><i class="bi bi-info-circle"></i> Disponible en una versión posterior.</p>
+                            <!-- CU08: solicitar subsanación al cliente -->
+                            <button type="button" class="btn btn-contorno w-100 py-2" id="botonSubsanacion" disabled><i class="bi bi-file-earmark-plus"></i> Solicitar subsanación</button>
+                            <p class="small texto-suave mt-2 mb-3" id="ayudaSubsanacion"><i class="bi bi-info-circle"></i> Disponible para el responsable de un reclamo En atención.</p>
                             <a class="btn btn-contorno w-100 py-2 disabled" id="botonRegistrarRespuesta" href="#" aria-disabled="true"><i class="bi bi-chat-square-text"></i> Registrar respuesta</a>
                             <p class="small texto-suave mt-2 mb-0" id="ayudaRespuesta"><i class="bi bi-info-circle"></i> Disponible al iniciar la atención.</p>
                         </section>
@@ -98,6 +98,28 @@
                     </div>
                 </section>
             </main>
+        </div>
+    </div>
+
+    <!-- CU08: modal de solicitud de subsanación -->
+    <div class="modal fade" id="modalSubsanacion" tabindex="-1" aria-labelledby="tituloSubsanacion" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" id="formularioSubsanacion">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="tituloSubsanacion">Solicitar subsanación</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger d-none" id="alertaSubsanacion" role="alert"></div>
+                    <label class="form-label small fw-semibold" for="detalleSubsanacion">Detalle de lo requerido al cliente</label>
+                    <textarea class="form-control" id="detalleSubsanacion" rows="4" maxlength="1000" required></textarea>
+                    <p class="small texto-suave mt-2 mb-0">El reclamo pasará a En observación hasta que el cliente subsane.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-contorno" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-principal" id="botonEnviarSubsanacion"><i class="bi bi-send"></i> Enviar solicitud</button>
+                </div>
+            </form>
         </div>
     </div>
 

@@ -9,7 +9,6 @@ const panel = {
     },
 
     // Opciones del menú lateral según el rol guardado en el token
-    // deshabilitada: opción de un caso de uso fuera del alcance del MVP
     MENUS: {
         ASESOR: {
             etiqueta: 'ASESOR',
@@ -34,16 +33,16 @@ const panel = {
             opciones: [
                 { id: 'pendientes', texto: 'Respuestas pendientes', icono: 'bi-file-earmark-check', enlace: '/panel/bandeja.html?vista=pendientes' },
                 { id: 'consulta', texto: 'Consultar reclamos', icono: 'bi-search', enlace: '/panel/bandeja.html?vista=consulta' },
-                { id: 'reportes', texto: 'Reportes', icono: 'bi-bar-chart', deshabilitada: true }
+                { id: 'reportes', texto: 'Reportes', icono: 'bi-bar-chart', enlace: '/panel/reportes.html' }
             ]
         },
         ADMINISTRADOR: {
             etiqueta: 'ADMIN',
             opciones: [
                 { id: 'consulta', texto: 'Consultar reclamos', icono: 'bi-search', enlace: '/panel/bandeja.html?vista=consulta' },
-                { id: 'usuarios', texto: 'Usuarios', icono: 'bi-people', deshabilitada: true },
-                { id: 'categorias', texto: 'Categorías', icono: 'bi-tag', deshabilitada: true },
-                { id: 'reportes', texto: 'Reportes', icono: 'bi-bar-chart', deshabilitada: true }
+                { id: 'usuarios', texto: 'Usuarios', icono: 'bi-people', enlace: '/panel/usuarios.html' },
+                { id: 'categorias', texto: 'Categorías', icono: 'bi-tag', enlace: '/panel/categorias.html' },
+                { id: 'reportes', texto: 'Reportes', icono: 'bi-bar-chart', enlace: '/panel/reportes.html' }
             ]
         }
     },
@@ -80,10 +79,6 @@ const panel = {
     dibujarMenu(usuario, opcionActiva) {
         const menu = this.MENUS[usuario.rol];
         const opciones = menu.opciones.map((opcion) => {
-            if (opcion.deshabilitada) {
-                return `<span class="opcion-menu deshabilitada" title="Disponible en una versión posterior">
-                    <i class="bi ${opcion.icono}"></i><span>${opcion.texto}</span></span>`;
-            }
             const clase = opcion.id === opcionActiva ? 'opcion-menu activa' : 'opcion-menu';
             return `<a class="${clase}" href="${opcion.enlace}"><i class="bi ${opcion.icono}"></i><span>${opcion.texto}</span></a>`;
         }).join('');

@@ -47,6 +47,32 @@ async function cargarExpediente() {
     botonRespuesta.setAttribute('aria-disabled', String(!esResponsable));
     botonRespuesta.href = esResponsable ? `/panel/respuesta.html?id=${idReclamoAtencion}` : '#';
     document.getElementById('ayudaRespuesta').classList.toggle('d-none', esResponsable);
+
+    // CU08: solo el responsable de un reclamo En atención
+    document.getElementById('botonSubsanacion').disabled = !esResponsable;
+    document.getElementById('ayudaSubsanacion').classList.toggle('d-none', esResponsable);
+}
+
+async function enviarSubsanacion(evento) {
+    evento.preventDefault();
+    const alerta = document.getElementById('alertaSubsanacion');
+    const boton = document.getElementById('botonEnviarSubsanacion');
+    alerta.classList.add('d-none');
+    boton.disabled = true;
+    try {
+        await apiCliente.llamar(`/api/internos/reclamos/${idReclamoAtencion}/subsanacion`, {
+            metodo: 'POST',
+            autenticado: true,
+            cuerpo: { detalleRequerido: document.getElementById('detalleSubsanacion').value }
+        });
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSubsanacion')).hide();
+        await cargarExpediente();
+    } catch (error) {
+        alerta.textContent = error.message;
+        alerta.classList.remove('d-none');
+    } finally {
+        boton.disabled = false;
+    }
 }
 
 if (usuarioAtencion) {
@@ -63,6 +89,13 @@ if (usuarioAtencion) {
             await cargarExpediente().catch(() => {});
         }
     });
+
+    document.getElementById('botonSubsanacion').addEventListener('click', () => {
+        document.getElementById('detalleSubsanacion').value = '';
+        document.getElementById('alertaSubsanacion').classList.add('d-none');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSubsanacion')).show();
+    });
+    document.getElementById('formularioSubsanacion').addEventListener('submit', enviarSubsanacion);
 
     if (!idReclamoAtencion) {
         window.location.href = '/panel/bandeja.html';

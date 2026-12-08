@@ -258,6 +258,8 @@ a {
 .insignia-pendiente { background-color: var(--ambar-claro); color: var(--ambar-texto); }
 .insignia-aprobada { background-color: #cfe9d8; color: var(--verde-oscuro); }
 .insignia-observada { background-color: #fbe0dc; color: #9b2c1f; }
+.insignia-activo { background-color: #cfe9d8; color: var(--verde-oscuro); }
+.insignia-inactivo { background-color: #e9ecef; color: #495057; }
 
 /* ---------- Línea de tiempo ---------- */
 .linea-tiempo {
@@ -373,11 +375,6 @@ a {
     background-color: var(--verde-claro);
     border-left-color: var(--lima);
     color: var(--verde-oscuro);
-}
-
-.menu-lateral .opcion-menu.deshabilitada {
-    color: #9aa5ad;
-    cursor: not-allowed;
 }
 
 .menu-lateral .opcion-salir {

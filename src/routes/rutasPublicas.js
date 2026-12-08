@@ -10,6 +10,7 @@ const router = express.Router();
 router.get('/publico/categorias', controladorCatalogos.listarCategorias);
 router.post('/publico/reclamos', subirEvidencias, controladorRegistroReclamo.registrar);
 router.post('/publico/reclamos/consulta', controladorConsultaReclamo.consultar);
+router.post('/publico/reclamos/subsanacion', subirEvidencias, controladorConsultaReclamo.subsanar);
 router.post('/autenticacion/inicio-sesion', controladorInicioSesion.iniciarSesion);
 
 module.exports = router;

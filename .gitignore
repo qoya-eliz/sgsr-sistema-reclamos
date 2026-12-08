@@ -1,2 +1,5 @@
 node_modules/
 .env
+# Evidencias subidas o de prueba (solo se conserva la carpeta)
+almacen_evidencias/*
+!almacen_evidencias/.gitkeep

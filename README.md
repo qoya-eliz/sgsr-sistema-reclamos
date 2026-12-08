@@ -20,28 +20,66 @@ Producto mínimo viable del proyecto universitario **Sistema Web de Gestión y S
    ```bash
    mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
    ```
-3. Cargar los datos de prueba (áreas, categorías y usuarios ficticios):
-   ```bash
-   mysql -u root -p --default-character-set=utf8mb4 < sql/datos_prueba.sql
-   ```
-   Alternativa para los usuarios: `npm run sembrar` los crea generando el hash con bcrypt (omite los que ya existen; requiere cargar antes las áreas de `datos_prueba.sql`).
-4. Copiar `.env.example` a `.env` y completar los valores (usuario y clave de MySQL, `JWT_SECRETO`).
+3. Copiar `.env.example` a `.env` y completar los valores (usuario y clave de MySQL, `JWT_SECRETO`).
    Si la clave contiene `#`, escríbela entre comillas: `BD_CLAVE="mi#clave"`.
+4. Cargar los datos de prueba (ver la sección siguiente):
+   ```bash
+   npm run poblar
+   ```
 5. Iniciar el servidor:
    ```bash
    npm start        # o: npm run dev  (reinicia al guardar, usa node --watch)
    ```
 6. Abrir `http://localhost:3000` (portal público) o `http://localhost:3000/panel` (personal).
 
+## Datos de prueba
+
+Todos los datos son **ficticios** (`-- DATOS FICTICIOS DE PRUEBA` en el script) y las fechas son relativas al día en que se cargan.
+
+**Orden de ejecución** (siempre sobre una base recién creada):
+
+1. `sql/esquema.sql`: crea la base, los roles y la categoría "Otros".
+2. `npm run poblar`: ejecuta `sql/datos_prueba_completos.sql` en una transacción y crea los archivos de evidencia (PDF y JPG pequeños con el texto "Evidencia de prueba") en `almacen_evidencias/`.
+
+Para empezar de cero, vuelve a ejecutar el paso 1, que necesita antes `DROP DATABASE sgsr_reclamos;`, y luego el paso 2. Si la base ya tiene usuarios, `npm run poblar` se detiene y no duplica datos.
+
+También puedes ejecutar `sql/datos_prueba_completos.sql` en Workbench. En ese caso las filas de `evidencia` se crean, pero sus archivos no existen, y al abrir una evidencia el panel muestra "El archivo no está disponible".
+
+**Contenido:**
+
+- 4 áreas: Tarjetas, Créditos, Cuentas y Seguros.
+- 7 categorías: 6 con derivación a un área y "Otros", que va a triaje.
+- 31 reclamos registrados en las últimas 6 semanas:
+  - Están los 7 estados, con 3 a 9 reclamos cada uno.
+  - Hay reclamos de los canales WEB y PRESENCIAL.
+  - Hay 6 vencidos y 4 que vencen en los próximos 3 días.
+  - Hay 9 cerrados: 3 por cada resultado del dictamen.
+  - Hay respuestas OBSERVADA y luego APROBADA.
+  - Hay subsanaciones pendientes y subsanaciones ya atendidas.
+- Cada reclamo tiene un historial coherente con su estado: acciones en orden y fechas crecientes.
+- Los reclamos en estado REGISTRADO representan casos aún sin derivar. En el sistema real ese estado dura solo un instante, porque el registro deriva el reclamo en la misma transacción.
+
+Los códigos de seguimiento de prueba terminan en `-PRB001` … `-PRB031`. Para consultar uno en el portal, busca su documento:
+
+```sql
+SELECT r.codigo_seguimiento, r.estado, rc.numero_documento
+FROM reclamo r JOIN reclamante rc USING (id_reclamo) ORDER BY r.id_reclamo;
+```
+
 ### Usuarios de prueba (ficticios, contraseña `Clave123*`)
 
-| Rol | Correo |
-|---|---|
-| Asesor de Atención | asesor@ejemplo.com |
-| Analista de Triaje | triaje@ejemplo.com |
-| Analista Resolutor (área Tarjetas) | resolutor@ejemplo.com |
-| Supervisor de Cumplimiento | supervisor@ejemplo.com |
-| Administrador del Sistema | admin@ejemplo.com |
+| Rol | Correo | Área |
+|---|---|---|
+| Administrador del Sistema | admin@ejemplo.com | - |
+| Supervisor de Cumplimiento | supervisor@ejemplo.com | - |
+| Analista de Triaje | triaje@ejemplo.com | - |
+| Asesor de Atención | asesor@ejemplo.com | - |
+| Analista Resolutor | resolutor.tarjetas@ejemplo.com | Tarjetas |
+| Analista Resolutor | resolutor.creditos@ejemplo.com | Créditos |
+| Analista Resolutor | resolutor.cuentas@ejemplo.com | Cuentas |
+| Asesor de Atención (**inactivo**, no puede iniciar sesión) | inactivo@ejemplo.com | - |
+
+El área Seguros no tiene un resolutor asignado, por eso sus reclamos se quedan en estado Asignado.
 
 ### Correo (opcional)
 
@@ -60,20 +98,23 @@ Flujo de una petición: `public/js` → `routes` → `middlewares` → `controll
 
 Las operaciones que escriben en varias tablas van en una transacción (`ejecutarTransaccion` en `src/config/conexionBD.js`); la conexión se pasa como último parámetro a cada DAO y, si no se pasa, el DAO usa el pool.
 
-## Casos de uso del MVP
+## Casos de uso
 
-| CU | Descripción | Vista |
-|---|---|---|
-| CU01 | Registrar reclamo (portal público, canal WEB) y registro asistido (Asesor, canal PRESENCIAL) | `portal/registro.html`, `panel/registro-asistido.html` |
-| CU02 | Consultar reclamo con código + documento | `portal/consulta.html` |
-| CU04 | Iniciar sesión (JWT con `idUsuario`, `rol`, `idArea`) | `panel/login.html` |
-| CU05 | Bandeja y consulta por criterios, con alcance por rol | `panel/bandeja.html` |
-| CU07 | Atender reclamo | `panel/atencion.html` |
-| CU09 | Registrar respuesta | `panel/respuesta.html` |
-| CU10 | Visar respuesta (aprobar o devolver) | `panel/visado.html` |
-
-<!-- Fuera del MVP: se implementarán después -->
-**Fuera del MVP** (se implementarán después): CU03 (subsanar observaciones), CU06 (revisar y derivar desde triaje), CU08 (solicitar subsanación), CU11 (reportes), CU12 (usuarios y roles) y CU13 (categorías). En el panel sus opciones aparecen visibles pero deshabilitadas.
+| CU | Descripción | Actor | Vista |
+|---|---|---|---|
+| CU01 | Registrar reclamo: portal público (canal WEB) o registro asistido (canal PRESENCIAL) | Cliente, Asesor de Atención | `portal/registro.html`, `panel/registro-asistido.html` |
+| CU02 | Consultar reclamo con código + documento | Cliente | `portal/consulta.html` |
+| CU03 | Subsanar observación adjuntando PDF o JPG (máx. 5 MB) | Cliente | `portal/consulta.html` |
+| CU04 | Iniciar sesión (JWT con `idUsuario`, `rol`, `idArea`) | Personal interno | `panel/login.html` |
+| CU05 | Bandeja y consulta por criterios, con alcance por rol | Personal interno | `panel/bandeja.html` |
+| CU06 | Derivar un reclamo de "Otros" a un área resolutora | Analista de Triaje | `panel/bandeja.html` (botón "Derivar") |
+| CU07 | Atender reclamo | Analista Resolutor | `panel/atencion.html` |
+| CU08 | Solicitar subsanación al cliente | Analista Resolutor | `panel/atencion.html` |
+| CU09 | Registrar respuesta | Analista Resolutor | `panel/respuesta.html` |
+| CU10 | Visar respuesta (aprobar o devolver) | Supervisor de Cumplimiento | `panel/visado.html` |
+| CU11 | Reportes por categoría y estado, tiempos de atención y vencimientos, con exportación a CSV | Supervisor, Administrador | `panel/reportes.html` |
+| CU12 | Administrar usuarios y roles (crear, modificar, desactivar o reactivar) | Administrador | `panel/usuarios.html` |
+| CU13 | Actualizar categorías y su regla de derivación (crear, modificar, desactivar o reactivar) | Administrador | `panel/categorias.html` |
 
 ## Reglas de negocio implementadas
 
@@ -84,6 +125,11 @@ Las operaciones que escriben en varias tablas van en una transacción (`ejecutar
 - Evidencias: solo PDF o JPG, máximo 5 MB por archivo (hasta 5 archivos); se guardan en `almacen_evidencias/` y la BD guarda solo la ruta. Si el registro falla, se hace rollback y se borran los archivos ya guardados.
 - La validación del formulario se hace en el navegador y se repite en el servidor; no se consulta ningún servicio externo para validar la identidad.
 - La consulta pública responde con un mensaje genérico si falla el código o el documento, y no expone datos internos del personal.
+- **Eliminación lógica:** los usuarios y las categorías se desactivan, no se borran. Una categoría inactiva no aparece en el registro, pero sus reclamos se conservan. El Administrador no puede desactivar su propia cuenta ni quitarse el rol de Administrador.
+- **Sesión:** una cuenta desactivada pierde la sesión de inmediato, porque `verificarToken` comprueba en cada petición que el usuario siga activo.
+- **Categorías:** respetan `ck_categoria_derivacion`. Una categoría con triaje no tiene área; una sin triaje tiene un área activa.
+- **Subsanación:** solo puede haber una solicitud pendiente por reclamo. Si la subsanación del cliente falla, se hace rollback y se borran los archivos ya guardados.
+- **Reportes:** solo muestran datos agregados o el código de seguimiento, nunca datos del reclamante. El periodo se filtra por la fecha de registro. Los tiempos de atención se miden en días calendario entre el registro y el cierre.
 - Errores de negocio: `ErrorNegocio(mensaje, codigoHttp)` gestionado por `manejarErrores.js`, que responde `{ mensaje }`.
 
 ## Estructura
@@ -93,9 +139,9 @@ Las operaciones que escriben en varias tablas van en una transacción (`ejecutar
 ├── .env.example
 ├── package.json
 ├── README.md
-├── sql/            esquema.sql (APF2) y datos_prueba.sql (ficticios)
+├── sql/            esquema.sql (APF2) y datos_prueba_completos.sql (ficticios)
 ├── docs/           prototipos_vistas_APF2.pdf
-├── almacen_evidencias/
+├── almacen_evidencias/   (ignorada por git, salvo .gitkeep)
 ├── public/         portal/, panel/, css/, js/   (Vista)
 └── src/            servidor.js, app.js, config/, routes/, middlewares/,
                     controllers/, services/, models/, dao/, scripts/

@@ -29,8 +29,8 @@ function obtenerConfiguracion(usuario, vista, nombreArea) {
             area: 'oculto',
             columnas: ['codigo', 'categoria', 'estado', 'area', 'registro', 'vencimiento', 'accion'],
             nota: 'Ordenados por fecha de vencimiento. Se muestran únicamente casos que requieren triaje.',
-            // CU06 (revisar y derivar) queda fuera del MVP
-            accion: { texto: 'Revisar y derivar', deshabilitada: true }
+            // CU06: abre el modal de derivación
+            accion: { texto: 'Derivar', derivar: true }
         };
     }
     if (usuario.rol === panel.ROLES.RESOLUTOR) {
@@ -94,8 +94,9 @@ function celda(columna, reclamo) {
             return `<td>${apiCliente.formatearFecha(reclamo.fechaVencimiento)}</td>`;
         default: {
             const accion = configuracion.accion;
-            if (accion.deshabilitada) {
-                return `<td><button class="btn btn-contorno btn-sm" disabled title="Disponible en una versión posterior">${accion.texto} <i class="bi bi-arrow-right"></i></button></td>`;
+            if (accion.derivar) {
+                return `<td><button type="button" class="btn btn-contorno btn-sm boton-derivar" data-id="${reclamo.idReclamo}"
+                    data-codigo="${apiCliente.escapar(reclamo.codigoSeguimiento)}">${accion.texto} <i class="bi bi-arrow-right"></i></button></td>`;
             }
             return `<td><a class="btn btn-contorno btn-sm" href="${accion.enlace(reclamo.idReclamo)}">${accion.texto} <i class="bi bi-arrow-right"></i></a></td>`;
         }
