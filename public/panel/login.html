@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio de sesión del personal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/estilos.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row min-vh-100">
+            <section class="col-lg-6 d-flex flex-column justify-content-center px-4 px-md-5 py-4" style="background:#fbfdfc">
+                <div class="mx-auto w-100" style="max-width:520px">
+                    <span class="marca-sistema mb-5 d-inline-flex"><i class="bi bi-journal-text"></i>Sistema de Reclamos</span>
+                    <p class="sobretitulo">Portal del personal</p>
+                    <h1 class="titulo-pagina">Bienvenido de nuevo</h1>
+                    <p class="texto-suave">Ingresa para gestionar los reclamos según tus permisos.</p>
+
+                    <form id="formularioInicioSesion" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="correo">Correo institucional</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                                <input class="form-control" id="correo" type="email" autocomplete="username" placeholder="nombre@ejemplo.com">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="contrasena">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                <input class="form-control" id="contrasena" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña">
+                                <button class="btn btn-outline-secondary" type="button" id="botonVerClave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="alertaSesion" role="alert"></div>
+                        <button type="submit" class="btn btn-principal w-100 py-2" id="botonIngresar">Ingresar <i class="bi bi-arrow-right"></i></button>
+                    </form>
+
+                    <div class="tarjeta-verde mt-3 d-flex gap-2">
+                        <i class="bi bi-shield-check fs-4 text-success"></i>
+                        <div><strong class="small">Acceso exclusivo para personal autorizado.</strong>
+                            <div class="small texto-suave">Tus permisos se asignan automáticamente según tu rol.</div></div>
+                    </div>
+                    <p class="small texto-suave mt-3">Si tienes problemas de acceso, contacta al administrador del sistema.</p>
+                    <hr>
+                    <p class="small texto-suave">Sistema de Gestión y Seguimiento de Reclamos</p>
+                </div>
+            </section>
+
+            <section class="col-lg-6 fondo-inicio-sesion d-none d-lg-flex flex-column justify-content-end p-5">
+                <div class="text-center mb-5">
+                    <i class="bi bi-file-earmark-check" style="font-size:7rem;color:#cde8d7"></i>
+                    <i class="bi bi-shield-check" style="font-size:5rem;color:var(--lima)"></i>
+                </div>
+                <h2 class="display-6 fw-bold">Una atención clara,<br>de principio a fin.</h2>
+                <p class="fs-5" style="color:#cde8d7">Gestiona cada caso con trazabilidad, colaboración y respuestas revisadas.</p>
+                <ul class="list-unstyled fs-6">
+                    <li class="mb-2"><i class="bi bi-file-earmark-text" style="color:var(--lima)"></i> Seguimiento de los reclamos</li>
+                    <li class="mb-2"><i class="bi bi-people" style="color:var(--lima)"></i> Colaboración entre áreas</li>
+                    <li><i class="bi bi-shield-check" style="color:var(--lima)"></i> Respuestas con revisión y visado</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <script src="/js/apiCliente.js"></script>
+    <script src="/js/panel.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+    "name": "sgsr-reclamos",
+    "version": "1.0.0",
+    "description": "MVP del Sistema Web de Gestión y Seguimiento de Reclamos (proyecto académico, Grupo 2)",
+    "main": "src/servidor.js",
+    "scripts": {
+        "start": "node src/servidor.js",
+        "dev": "node --watch src/servidor.js",
+        "sembrar": "node src/scripts/sembrar.js"
+    },
+    "license": "UNLICENSED",
+    "private": true,
+    "dependencies": {
+        "bcrypt": "^6.0.0",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "jsonwebtoken": "^9.0.3",
+        "multer": "^2.5.0",
+        "mysql2": "^3.24.6",
+        "nodemailer": "^10.6.0"
+    }
+}

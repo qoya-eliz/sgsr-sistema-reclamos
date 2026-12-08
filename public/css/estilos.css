@@ -1,0 +1,508 @@
+/* Paleta verde basada en los prototipos del APF2 */
+:root {
+    --verde-oscuro: #0b3d2e;
+    --verde-principal: #007a4d;
+    --verde-hover: #00623d;
+    --verde-claro: #e3f3e8;
+    --verde-fondo: #f1f7f3;
+    --lima: #a6d82f;
+    --texto: #12332a;
+    --texto-suave: #5d6b78;
+    --borde: #dbe5df;
+    --azul-claro: #e1edfb;
+    --azul-texto: #1d4f91;
+    --ambar-claro: #fdeccb;
+    --ambar-texto: #8a5a00;
+}
+
+body {
+    background-color: var(--verde-fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4 {
+    color: var(--verde-oscuro);
+    font-weight: 700;
+}
+
+a {
+    color: var(--verde-principal);
+}
+
+.btn-principal {
+    background-color: var(--verde-principal);
+    border-color: var(--verde-principal);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-principal:hover,
+.btn-principal:focus {
+    background-color: var(--verde-hover);
+    border-color: var(--verde-hover);
+    color: #fff;
+}
+
+.btn-contorno {
+    background-color: #fff;
+    border: 1px solid var(--verde-principal);
+    color: var(--verde-principal);
+    font-weight: 600;
+}
+
+.btn-contorno:hover {
+    background-color: var(--verde-claro);
+    color: var(--verde-hover);
+    border-color: var(--verde-hover);
+}
+
+.btn-contorno:disabled,
+.btn-principal:disabled {
+    opacity: 0.55;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--verde-principal);
+    box-shadow: 0 0 0 0.2rem rgba(0, 122, 77, 0.2);
+}
+
+.etiqueta-obligatoria::after {
+    content: " *";
+    color: #c62828;
+}
+
+.tarjeta {
+    background-color: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.tarjeta-verde {
+    background-color: var(--verde-claro);
+    border: 1px solid #cfe7d6;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.tarjeta-gris {
+    background-color: #eef1f5;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.icono-circulo {
+    align-items: center;
+    background-color: var(--verde-claro);
+    border-radius: 50%;
+    color: var(--verde-principal);
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 1.4rem;
+    height: 3rem;
+    justify-content: center;
+    width: 3rem;
+}
+
+.texto-suave {
+    color: var(--texto-suave);
+}
+
+.sobretitulo {
+    color: var(--verde-principal);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.titulo-pagina {
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+/* ---------- Portal público ---------- */
+.encabezado-portal {
+    background-color: #fff;
+    border-bottom: 1px solid var(--borde);
+}
+
+.marca-sistema {
+    align-items: center;
+    color: var(--verde-oscuro);
+    display: inline-flex;
+    font-size: 1.25rem;
+    font-weight: 800;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.marca-sistema i {
+    color: var(--verde-principal);
+    font-size: 1.6rem;
+}
+
+.menu-portal .nav-link {
+    color: var(--texto-suave);
+    font-weight: 500;
+    padding: 1.1rem 0.9rem;
+}
+
+.menu-portal .nav-link.activo {
+    border-bottom: 3px solid var(--verde-principal);
+    color: var(--verde-principal);
+    font-weight: 700;
+}
+
+.pie-portal {
+    border-top: 1px solid var(--borde);
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+    padding: 0.8rem 0;
+    text-align: center;
+}
+
+.pasos {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.paso {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.75rem;
+    font-weight: 700;
+    gap: 0.25rem;
+}
+
+.paso-numero {
+    align-items: center;
+    background-color: #d5dbe0;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    height: 1.7rem;
+    justify-content: center;
+    width: 1.7rem;
+}
+
+.paso.activo .paso-numero {
+    background-color: var(--verde-principal);
+}
+
+.paso.completo .paso-numero {
+    background-color: var(--lima);
+    color: var(--verde-oscuro);
+}
+
+.paso-linea {
+    background-color: var(--verde-principal);
+    height: 2px;
+    width: 6rem;
+}
+
+.codigo-seguimiento {
+    color: var(--verde-oscuro);
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.zona-archivos {
+    background-color: #fafcfb;
+    border: 2px dashed #b9cfc3;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 0.9rem 1rem;
+}
+
+.zona-archivos.arrastrando {
+    background-color: var(--verde-claro);
+    border-color: var(--verde-principal);
+}
+
+.lista-archivos .archivo {
+    align-items: center;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    display: flex;
+    font-size: 0.85rem;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.75rem;
+}
+
+/* ---------- Insignias de estado ---------- */
+.insignia {
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.8rem;
+    white-space: nowrap;
+}
+
+.insignia-registrado { background-color: #e9ecef; color: #495057; }
+.insignia-en_revision { background-color: var(--azul-claro); color: var(--azul-texto); }
+.insignia-asignado { background-color: #d3e4fb; color: #174a99; }
+.insignia-en_atencion { background-color: #d5efdc; color: #11693d; }
+.insignia-en_observacion { background-color: var(--ambar-claro); color: var(--ambar-texto); }
+.insignia-respondido { background-color: var(--azul-claro); color: var(--azul-texto); }
+.insignia-cerrado { background-color: #cfe9d8; color: var(--verde-oscuro); }
+.insignia-pendiente { background-color: var(--ambar-claro); color: var(--ambar-texto); }
+.insignia-aprobada { background-color: #cfe9d8; color: var(--verde-oscuro); }
+.insignia-observada { background-color: #fbe0dc; color: #9b2c1f; }
+
+/* ---------- Línea de tiempo ---------- */
+.linea-tiempo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.linea-tiempo li {
+    padding-bottom: 1.1rem;
+    padding-left: 2.6rem;
+    position: relative;
+}
+
+.linea-tiempo li::before {
+    background-color: var(--verde-principal);
+    border-radius: 50%;
+    color: #fff;
+    content: "\2713";
+    font-size: 0.8rem;
+    height: 1.7rem;
+    left: 0;
+    line-height: 1.7rem;
+    position: absolute;
+    text-align: center;
+    top: 0;
+    width: 1.7rem;
+}
+
+.linea-tiempo li::after {
+    background-color: #b9cfc3;
+    bottom: 0;
+    content: "";
+    left: 0.8rem;
+    position: absolute;
+    top: 1.8rem;
+    width: 2px;
+}
+
+.linea-tiempo li:last-child::after {
+    display: none;
+}
+
+.linea-tiempo li.actual::before {
+    background-color: #fff;
+    border: 2px solid var(--verde-principal);
+    box-shadow: inset 0 0 0 4px var(--verde-principal);
+    content: "";
+}
+
+.linea-tiempo .titulo-evento {
+    color: var(--verde-oscuro);
+    font-weight: 700;
+}
+
+.linea-tiempo .fecha-evento {
+    color: var(--texto-suave);
+    font-size: 0.82rem;
+}
+
+/* ---------- Panel interno ---------- */
+.contenedor-panel {
+    display: flex;
+    min-height: 100vh;
+}
+
+.menu-lateral {
+    background-color: #fff;
+    border-right: 1px solid var(--borde);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 1rem 0.6rem;
+    width: 150px;
+}
+
+.menu-lateral .marca-lateral {
+    color: var(--verde-principal);
+    font-size: 2rem;
+    text-align: center;
+}
+
+.menu-lateral .rol-lateral {
+    color: var(--texto-suave);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin: 0.5rem 0;
+    text-align: center;
+}
+
+.menu-lateral .opcion-menu {
+    align-items: center;
+    border-left: 4px solid transparent;
+    border-radius: 8px;
+    color: var(--texto);
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    font-weight: 600;
+    gap: 0.2rem;
+    margin-bottom: 0.4rem;
+    padding: 0.6rem 0.3rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+.menu-lateral .opcion-menu i {
+    font-size: 1.35rem;
+}
+
+.menu-lateral .opcion-menu.activa {
+    background-color: var(--verde-claro);
+    border-left-color: var(--lima);
+    color: var(--verde-oscuro);
+}
+
+.menu-lateral .opcion-menu.deshabilitada {
+    color: #9aa5ad;
+    cursor: not-allowed;
+}
+
+.menu-lateral .opcion-salir {
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--borde);
+    color: var(--texto-suave);
+    margin-top: auto;
+    padding-top: 0.8rem;
+}
+
+.zona-principal {
+    flex: 1;
+    min-width: 0;
+}
+
+.barra-superior {
+    align-items: center;
+    background-color: #fff;
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.6rem 1.5rem;
+}
+
+.miga-pan {
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+.miga-pan .actual {
+    color: var(--verde-principal);
+    font-weight: 700;
+}
+
+.avatar {
+    align-items: center;
+    background-color: var(--verde-claro);
+    border-radius: 50%;
+    color: var(--verde-oscuro);
+    display: inline-flex;
+    font-weight: 700;
+    height: 2.4rem;
+    justify-content: center;
+    width: 2.4rem;
+}
+
+.contenido-panel {
+    padding: 1.5rem;
+}
+
+.tabla-panel thead th {
+    background-color: var(--verde-fondo);
+    color: var(--verde-oscuro);
+    font-size: 0.85rem;
+}
+
+.tabla-panel td {
+    vertical-align: middle;
+}
+
+.campo-lectura {
+    background-color: var(--verde-fondo);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    min-height: 2.2rem;
+    padding: 0.4rem 0.75rem;
+}
+
+.etiqueta-lectura {
+    color: var(--verde-oscuro);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link {
+    color: var(--texto-suave);
+}
+
+.nav-tabs .nav-link.active {
+    border-bottom: 3px solid var(--verde-principal);
+    color: var(--verde-oscuro);
+    font-weight: 700;
+}
+
+.fondo-inicio-sesion {
+    background-color: var(--verde-oscuro);
+    background-image: radial-gradient(circle at 80% 20%, #1c7a52 0, transparent 55%);
+    color: #fff;
+}
+
+.fondo-inicio-sesion h2 {
+    color: #fff;
+}
+
+/* ---------- Adaptable a móvil ---------- */
+@media (max-width: 767.98px) {
+    .titulo-pagina {
+        font-size: 1.7rem;
+    }
+
+    .contenedor-panel {
+        flex-direction: column;
+    }
+
+    .menu-lateral {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .menu-lateral .marca-lateral,
+    .menu-lateral .rol-lateral {
+        display: none;
+    }
+
+    .menu-lateral .opcion-salir {
+        border-top: 0;
+        margin-top: 0;
+        padding-top: 0.6rem;
+    }
+
+    .paso-linea {
+        width: 2.5rem;
+    }
+}

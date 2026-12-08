@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal de Reclamos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/estilos.css" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header class="encabezado-portal">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between">
+            <a class="marca-sistema py-2" href="/portal/index.html"><i class="bi bi-journal-text"></i>Sistema de Reclamos</a>
+            <nav class="nav menu-portal">
+                <a class="nav-link activo" href="/portal/index.html">Inicio</a>
+                <a class="nav-link" href="/portal/registro.html">Registrar reclamo</a>
+                <a class="nav-link" href="/portal/consulta.html">Consultar estado</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow-1">
+        <section class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <p class="sobretitulo">Portal de reclamos</p>
+                    <h1 class="titulo-pagina display-5">Te escuchamos.<br>Estamos para ayudarte.</h1>
+                    <p class="texto-suave fs-5">Registra tu reclamo o consulta cómo avanza tu caso,<br class="d-none d-md-inline">sin crear una cuenta.</p>
+                </div>
+                <div class="col-lg-5 text-center d-none d-lg-block">
+                    <i class="bi bi-file-earmark-check" style="font-size:7rem;color:var(--verde-principal)"></i>
+                    <i class="bi bi-shield-check" style="font-size:5rem;color:var(--lima)"></i>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-3">
+                <div class="col-md-6">
+                    <div class="tarjeta h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="icono-circulo"><i class="bi bi-file-earmark-text"></i></span>
+                            <h2 class="h4 mb-0">Registrar un reclamo</h2>
+                        </div>
+                        <p class="texto-suave">Cuéntanos lo que ocurrió. Te daremos un código para seguir tu caso.</p>
+                        <a class="btn btn-principal w-100" href="/portal/registro.html">Registrar reclamo</a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="tarjeta h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="icono-circulo"><i class="bi bi-search"></i></span>
+                            <h2 class="h4 mb-0">Consultar mi reclamo</h2>
+                        </div>
+                        <p class="texto-suave">Revisa el estado y consulta tu respuesta.</p>
+                        <a class="btn btn-contorno w-100" href="/portal/consulta.html">Consultar estado</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-4">
+                <div class="col-md-4 d-flex align-items-center gap-2"><span class="paso-numero" style="background:var(--lima);color:var(--verde-oscuro)">1</span><strong>Registra tu reclamo</strong></div>
+                <div class="col-md-4 d-flex align-items-center gap-2"><span class="paso-numero" style="background:var(--lima);color:var(--verde-oscuro)">2</span><strong>Guarda tu código</strong></div>
+                <div class="col-md-4 d-flex align-items-center gap-2"><span class="paso-numero" style="background:var(--lima);color:var(--verde-oscuro)">3</span><strong>Consulta el avance</strong></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie-portal">
+        <i class="bi bi-clock"></i> Portal disponible las 24 horas. La atención del personal se realiza en su horario laboral.
+    </footer>
+</body>
+</html>

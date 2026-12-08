@@ -1,0 +1,102 @@
+# Sistema Web de Gestión y Seguimiento de Reclamos (MVP)
+
+Producto mínimo viable del proyecto universitario **Sistema Web de Gestión y Seguimiento de Reclamos para el Banco Falabella Perú** (curso Análisis y Diseño de Sistemas de Información, grupo 2). Demuestra los patrones **Capas + MVC + DAO** y la conexión a **MySQL** con JavaScript (Node.js), según el informe APF3 (apartado 3.8.1).
+
+> Proyecto académico. Todos los datos de prueba son **ficticios** y no usa logotipos ni datos reales del banco.
+
+## Requisitos
+
+- Node.js LTS (se probó con v24)
+- MySQL 8.0 o superior (por el collation `utf8mb4_0900_ai_ci` y las restricciones `CHECK`)
+- Cliente `mysql` o MySQL Workbench (el script del esquema usa `DELIMITER`, por eso no se carga desde Node)
+
+## Instalación
+
+1. Instalar dependencias:
+   ```bash
+   npm install
+   ```
+2. Crear la base de datos con el esquema del APF2:
+   ```bash
+   mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
+   ```
+3. Cargar los datos de prueba (áreas, categorías y usuarios ficticios):
+   ```bash
+   mysql -u root -p --default-character-set=utf8mb4 < sql/datos_prueba.sql
+   ```
+   Alternativa para los usuarios: `npm run sembrar` los crea generando el hash con bcrypt (omite los que ya existen; requiere cargar antes las áreas de `datos_prueba.sql`).
+4. Copiar `.env.example` a `.env` y completar los valores (usuario y clave de MySQL, `JWT_SECRETO`).
+   Si la clave contiene `#`, escríbela entre comillas: `BD_CLAVE="mi#clave"`.
+5. Iniciar el servidor:
+   ```bash
+   npm start        # o: npm run dev  (reinicia al guardar, usa node --watch)
+   ```
+6. Abrir `http://localhost:3000` (portal público) o `http://localhost:3000/panel` (personal).
+
+### Usuarios de prueba (ficticios, contraseña `Clave123*`)
+
+| Rol | Correo |
+|---|---|
+| Asesor de Atención | asesor@ejemplo.com |
+| Analista de Triaje | triaje@ejemplo.com |
+| Analista Resolutor (área Tarjetas) | resolutor@ejemplo.com |
+| Supervisor de Cumplimiento | supervisor@ejemplo.com |
+| Administrador del Sistema | admin@ejemplo.com |
+
+### Correo (opcional)
+
+Si las variables `SMTP_*` y `CORREO_REMITENTE` están vacías, `servicioCorreo` no envía nada y devuelve `{ enviado: false, detalle: 'Correo no configurado' }`. El resultado (enviado, fallido u omitido) se anota en el historial del reclamo y nunca impide el registro ni el cierre.
+
+## Relación entre carpetas y patrones
+
+| Patrón | Carpeta | Responsabilidad |
+|---|---|---|
+| **Vista** | `public/` | HTML5, CSS3, JavaScript con `fetch` y Bootstrap 5 (CDN). Portal público y panel del personal |
+| **Controlador** | `src/controllers/` (+ `src/routes/`, `src/middlewares/`) | Reciben la petición HTTP y llaman a un servicio. Nunca llaman a un DAO |
+| **Modelo** | `src/models/` + `src/services/` | Entidades y reglas de negocio (transiciones de estado, validaciones, plazos, transacciones) |
+| **DAO** | `src/dao/` | Único lugar con sentencias SQL (parametrizadas con `?`, mysql2/promise). Un archivo por tabla |
+
+Flujo de una petición: `public/js` → `routes` → `middlewares` → `controllers` → `services` (+ `models`) → `dao` → MySQL.
+
+Las operaciones que escriben en varias tablas van en una transacción (`ejecutarTransaccion` en `src/config/conexionBD.js`); la conexión se pasa como último parámetro a cada DAO y, si no se pasa, el DAO usa el pool.
+
+## Casos de uso del MVP
+
+| CU | Descripción | Vista |
+|---|---|---|
+| CU01 | Registrar reclamo (portal público, canal WEB) y registro asistido (Asesor, canal PRESENCIAL) | `portal/registro.html`, `panel/registro-asistido.html` |
+| CU02 | Consultar reclamo con código + documento | `portal/consulta.html` |
+| CU04 | Iniciar sesión (JWT con `idUsuario`, `rol`, `idArea`) | `panel/login.html` |
+| CU05 | Bandeja y consulta por criterios, con alcance por rol | `panel/bandeja.html` |
+| CU07 | Atender reclamo | `panel/atencion.html` |
+| CU09 | Registrar respuesta | `panel/respuesta.html` |
+| CU10 | Visar respuesta (aprobar o devolver) | `panel/visado.html` |
+
+<!-- Fuera del MVP: se implementarán después -->
+**Fuera del MVP** (se implementarán después): CU03 (subsanar observaciones), CU06 (revisar y derivar desde triaje), CU08 (solicitar subsanación), CU11 (reportes), CU12 (usuarios y roles) y CU13 (categorías). En el panel sus opciones aparecen visibles pero deshabilitadas.
+
+## Reglas de negocio implementadas
+
+- Estados y transiciones en `src/models/Reclamo.js`; una transición no permitida lanza `ErrorNegocio` (HTTP 409).
+- Cada cambio de estado se anota en `historial_reclamo` dentro de la misma transacción (el esquema impide modificar o borrar el historial).
+- Código de seguimiento `RCL-AAAAMMDD-XXXXXX`; si choca con la clave única se reintenta.
+- `fecha_vencimiento` = 15 días hábiles (lunes a viernes). Es un **supuesto del proyecto**, configurable en `DIAS_HABILES_PLAZO` de `src/services/servicioPlazo.js`.
+- Evidencias: solo PDF o JPG, máximo 5 MB por archivo (hasta 5 archivos); se guardan en `almacen_evidencias/` y la BD guarda solo la ruta. Si el registro falla, se hace rollback y se borran los archivos ya guardados.
+- La validación del formulario se hace en el navegador y se repite en el servidor; no se consulta ningún servicio externo para validar la identidad.
+- La consulta pública responde con un mensaje genérico si falla el código o el documento, y no expone datos internos del personal.
+- Errores de negocio: `ErrorNegocio(mensaje, codigoHttp)` gestionado por `manejarErrores.js`, que responde `{ mensaje }`.
+
+## Estructura
+
+```
+.
+├── .env.example
+├── package.json
+├── README.md
+├── sql/            esquema.sql (APF2) y datos_prueba.sql (ficticios)
+├── docs/           prototipos_vistas_APF2.pdf
+├── almacen_evidencias/
+├── public/         portal/, panel/, css/, js/   (Vista)
+└── src/            servidor.js, app.js, config/, routes/, middlewares/,
+                    controllers/, services/, models/, dao/, scripts/
+```

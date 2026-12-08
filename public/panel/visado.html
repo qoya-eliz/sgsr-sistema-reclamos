@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Revisar y visar respuesta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/estilos.css" rel="stylesheet">
+</head>
+<body>
+    <div class="contenedor-panel">
+        <aside class="menu-lateral" id="menuLateral"></aside>
+        <div class="zona-principal">
+            <header class="barra-superior" id="barraSuperior"></header>
+            <main class="contenido-panel">
+                <div class="alert alert-danger d-none" id="alertaVisado" role="alert"></div>
+
+                <!-- P19: revisión y aprobación -->
+                <section id="vistaRevision">
+                    <h1 class="titulo-pagina mb-1" id="tituloRevision">Revisar respuesta y visar</h1>
+                    <p class="texto-suave" id="subtituloRevision">Revisa la respuesta del analista y confirma su cierre.</p>
+
+                    <div class="tarjeta mb-3">
+                        <div class="row g-3 small">
+                            <div class="col-6 col-lg"><div class="texto-suave">Código de reclamo</div><strong class="fs-6" id="resumenCodigo"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Categoría</div><strong id="resumenCategoria"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Área</div><strong id="resumenArea"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Estado</div><span id="resumenEstado"></span></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Versión de respuesta</div><span id="resumenVersion"></span></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Analista responsable</div><strong id="resumenResponsable"></strong></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-xl-8">
+                            <div class="tarjeta p-0">
+                                <ul class="nav nav-tabs px-3 pt-2" role="tablist">
+                                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pestanaExpediente" type="button"><i class="bi bi-folder2-open"></i> Expediente</button></li>
+                                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pestanaEvidencias" type="button"><i class="bi bi-paperclip"></i> Evidencias</button></li>
+                                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pestanaHistorial" type="button"><i class="bi bi-clock"></i> Historial</button></li>
+                                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pestanaVersiones" type="button"><i class="bi bi-files"></i> Versiones</button></li>
+                                </ul>
+                                <div class="tab-content p-3">
+                                    <div class="tab-pane fade show active" id="pestanaExpediente">
+                                        <div class="tarjeta">
+                                            <div class="etiqueta-lectura">Resultado de la respuesta</div>
+                                            <div class="mb-3"><span class="insignia insignia-en_observacion fs-6" id="respuestaResultado"></span></div>
+                                            <hr>
+                                            <div class="etiqueta-lectura">Fundamentación</div>
+                                            <p style="white-space:pre-line" id="respuestaFundamentacion"></p>
+                                            <hr>
+                                            <div class="etiqueta-lectura">Acciones correctivas</div>
+                                            <p class="mb-0" style="white-space:pre-line" id="respuestaAcciones"></p>
+                                        </div>
+                                        <div class="small texto-suave mt-3">
+                                            <strong>Reclamo:</strong> <span id="reclamoDescripcion" style="white-space:pre-line"></span>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="pestanaEvidencias"><div id="listaEvidencias"></div></div>
+                                    <div class="tab-pane fade" id="pestanaHistorial">
+                                        <div class="table-responsive">
+                                            <table class="table tabla-panel">
+                                                <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Descripción</th><th>Usuario</th></tr></thead>
+                                                <tbody id="cuerpoHistorial"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane fade" id="pestanaVersiones"><div id="listaRespuestas"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <aside class="col-xl-4">
+                            <section class="tarjeta">
+                                <h2 class="h5">Visar y cerrar respuesta</h2>
+                                <p class="texto-suave small">Confirma que se completaron las acciones necesarias antes de aprobar.</p>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="confirmarRevision">
+                                    <label class="form-check-label" for="confirmarRevision">He revisado la respuesta y las acciones correspondientes</label>
+                                </div>
+                                <button type="button" class="btn btn-principal w-100 py-2 mb-2" id="botonAprobar" disabled><i class="bi bi-check-lg"></i> Aprobar visado y cerrar</button>
+                                <button type="button" class="btn btn-contorno w-100 py-2 mb-3" id="botonDevolver"><i class="bi bi-arrow-return-left"></i> Devolver con observaciones</button>
+                                <div class="tarjeta-gris" style="background:var(--azul-claro)"><i class="bi bi-info-circle"></i> La aprobación publica la respuesta, registra el cierre y envía un aviso si existe correo consignado.</div>
+                                <p class="small texto-suave mt-2 mb-0 d-none" id="notaSoloLectura"></p>
+                            </section>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- P20: devolución con observaciones -->
+                <section id="vistaDevolucion" class="d-none">
+                    <h1 class="titulo-pagina mb-1">Devolver respuesta con observaciones</h1>
+                    <p class="texto-suave">Indica al analista qué debe corregir o sustentar en su respuesta.</p>
+
+                    <div class="tarjeta mb-3">
+                        <div class="row g-3 small">
+                            <div class="col-6 col-lg"><div class="texto-suave">Código de reclamo</div><strong class="fs-6" id="devolucionCodigo"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Categoría</div><strong id="devolucionCategoria"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Área</div><strong id="devolucionArea"></strong></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Estado actual</div><span id="devolucionEstado"></span></div>
+                            <div class="col-6 col-lg"><div class="texto-suave">Versión de respuesta</div><span id="devolucionVersion"></span></div>
+                        </div>
+                    </div>
+
+                    <form class="tarjeta" id="formularioDevolucion" novalidate>
+                        <label class="form-label etiqueta-obligatoria fw-semibold" for="observaciones">Observaciones del supervisor</label>
+                        <textarea class="form-control" id="observaciones" rows="5" maxlength="1000"
+                            placeholder="Explica qué debe corregir o sustentar el Analista Resolutor."></textarea>
+                        <div class="text-end small texto-suave mb-3"><span id="contadorObservaciones">0</span> / 1,000 caracteres</div>
+                        <div class="alert alert-warning"><i class="bi bi-exclamation-circle"></i> Al confirmar, la versión quedará <strong>Observada</strong> y el reclamo volverá a <strong>En atención</strong>.</div>
+                        <div class="tarjeta-gris mb-3" style="background:var(--azul-claro)"><i class="bi bi-info-circle"></i> La respuesta no se publicará. El analista enviará una nueva versión para visado y se conservará el historial.</div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-contorno px-4" id="botonCancelar">Cancelar</button>
+                            <button type="submit" class="btn btn-principal px-4" id="botonConfirmarDevolucion">Confirmar devolución</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/apiCliente.js"></script>
+    <script src="/js/panel.js"></script>
+    <script src="/js/expediente.js"></script>
+    <script src="/js/visado.js"></script>
+</body>
+</html>
