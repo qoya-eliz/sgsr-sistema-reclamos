@@ -2,6 +2,7 @@ const reclamoDAO = require('../dao/reclamoDAO');
 const historialReclamoDAO = require('../dao/historialReclamoDAO');
 const respuestaDAO = require('../dao/respuestaDAO');
 const solicitudSubsanacionDAO = require('../dao/solicitudSubsanacionDAO');
+const servicioDocumentoRespuesta = require('./servicioDocumentoRespuesta');
 const ErrorNegocio = require('./ErrorNegocio');
 
 // Mensaje único: no revela si falló el código o el documento
@@ -83,6 +84,26 @@ const servicioConsulta = {
             }
         }
         return resultado;
+    },
+
+    // RF09: PDF de la respuesta, con la misma validación de acceso
+    async generarRespuestaPdf(datos) {
+        const reclamo = await this.validarAcceso(datos);
+        const respuesta = reclamo.estado === 'CERRADO'
+            ? await respuestaDAO.buscarAprobadaPorReclamo(reclamo.idReclamo)
+            : null;
+        if (!respuesta) {
+            throw new ErrorNegocio('La respuesta de este reclamo todavía no está disponible', 409);
+        }
+        const archivo = await servicioDocumentoRespuesta.generar({
+            codigoSeguimiento: reclamo.codigoSeguimiento,
+            fechaRegistro: reclamo.fechaRegistro,
+            fechaPublicacion: respuesta.fechaPublicacion,
+            resultadoDictamen: respuesta.resultadoDictamen,
+            fundamentacion: respuesta.fundamentacion,
+            accionesCorrectivas: respuesta.accionesCorrectivas
+        });
+        return { archivo, nombre: `respuesta-${reclamo.codigoSeguimiento}.pdf` };
     }
 };
 

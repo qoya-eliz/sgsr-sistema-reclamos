@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const { escribirArchivo } = require('./archivosPrueba');
+const { DESFASE_MYSQL } = require('../config/conexionBD');
 
 const RUTA_SQL = path.join(__dirname, '..', '..', 'sql', 'datos_prueba_completos.sql');
 const PREFIJO_RUTA = 'almacen_evidencias/';
@@ -22,6 +23,9 @@ async function poblar() {
     });
 
     try {
+        // Fechas relativas en hora de Perú
+        await conexion.query(`SET time_zone = '${DESFASE_MYSQL}'`);
+
         // Evita duplicar datos en una base ya poblada
         const [[{ total }]] = await conexion.query('SELECT COUNT(*) AS total FROM usuario');
         if (total > 0) {

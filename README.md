@@ -85,6 +85,18 @@ El área Seguros no tiene un resolutor asignado, por eso sus reclamos se quedan 
 
 Si las variables `SMTP_*` y `CORREO_REMITENTE` están vacías, `servicioCorreo` no envía nada y devuelve `{ enviado: false, detalle: 'Correo no configurado' }`. El resultado (enviado, fallido u omitido) se anota en el historial del reclamo y nunca impide el registro ni el cierre.
 
+Para usar Gmail:
+
+1. En la cuenta remitente, activa la verificación en 2 pasos.
+2. Crea una **contraseña de aplicación** en https://myaccount.google.com/apppasswords.
+3. Escribe en `.env` (nunca en `.env.example`) estas variables: `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, `SMTP_USUARIO=<cuenta>`, `SMTP_CLAVE=<contraseña de aplicación sin espacios>` y `CORREO_REMITENTE="Sistema de Reclamos <cuenta>"`.
+
+**Modo prueba:** si `CORREO_DESTINO_PRUEBA` tiene valor, todos los correos se envían solo a esa dirección, y el asunto indica cuál era el destinatario original. Úsalo siempre con los datos ficticios, porque sus correos `@ejemplo.com` podrían existir.
+
+### Zona horaria
+
+Node (`process.env.TZ`) y cada conexión de MySQL (`SET time_zone = '-05:00'`) se fijan en hora de Perú, en `src/config/conexionBD.js`. Así las fechas son coherentes aunque el servidor esté en otra zona horaria.
+
 ## Relación entre carpetas y patrones
 
 | Patrón | Carpeta | Responsabilidad |
@@ -103,7 +115,7 @@ Las operaciones que escriben en varias tablas van en una transacción (`ejecutar
 | CU | Descripción | Actor | Vista |
 |---|---|---|---|
 | CU01 | Registrar reclamo: portal público (canal WEB) o registro asistido (canal PRESENCIAL) | Cliente, Asesor de Atención | `portal/registro.html`, `panel/registro-asistido.html` |
-| CU02 | Consultar reclamo con código + documento | Cliente | `portal/consulta.html` |
+| CU02 | Consultar reclamo con código + documento y, si está cerrado, descargar la respuesta visada en PDF (RF09) | Cliente | `portal/consulta.html` |
 | CU03 | Subsanar observación adjuntando PDF o JPG (máx. 5 MB) | Cliente | `portal/consulta.html` |
 | CU04 | Iniciar sesión (JWT con `idUsuario`, `rol`, `idArea`) | Personal interno | `panel/login.html` |
 | CU05 | Bandeja y consulta por criterios, con alcance por rol | Personal interno | `panel/bandeja.html` |

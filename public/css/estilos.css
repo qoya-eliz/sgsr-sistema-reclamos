@@ -310,6 +310,13 @@ a {
     content: "";
 }
 
+/* Etapa pendiente: círculo vacío, sin check */
+.linea-tiempo li.pendiente::before {
+    background-color: #fff;
+    border: 2px dashed #b9cfc3;
+    content: "";
+}
+
 .linea-tiempo .titulo-evento {
     color: var(--verde-oscuro);
     font-weight: 700;

@@ -1,6 +1,11 @@
 require('dotenv').config();
 const mysql = require('mysql2/promise');
 
+// Hora de Perú en Node y MySQL (sin horario de verano)
+const ZONA_HORARIA = 'America/Lima';
+const DESFASE_MYSQL = '-05:00';
+process.env.TZ = ZONA_HORARIA;
+
 const pool = mysql.createPool({
     host: process.env.BD_HOST || 'localhost',
     port: Number(process.env.BD_PUERTO) || 3306,
@@ -12,6 +17,15 @@ const pool = mysql.createPool({
     connectionLimit: 10,
     // Fechas como texto 'AAAA-MM-DD HH:MM:SS' para evitar desfases de zona horaria
     dateStrings: true
+});
+
+// Cada conexión nueva usa la hora de Perú
+pool.on('connection', (conexion) => {
+    conexion.query(`SET time_zone = '${DESFASE_MYSQL}'`, (error) => {
+        if (error) {
+            console.error('No se pudo fijar la zona horaria de MySQL:', error.message);
+        }
+    });
 });
 
 // Si el DAO recibe una conexión (transacción) la usa; si no, usa el pool
@@ -35,4 +49,4 @@ async function ejecutarTransaccion(funcion) {
     }
 }
 
-module.exports = { pool, obtenerEjecutor, ejecutarTransaccion };
+module.exports = { pool, obtenerEjecutor, ejecutarTransaccion, ZONA_HORARIA, DESFASE_MYSQL };

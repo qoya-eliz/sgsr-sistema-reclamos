@@ -184,6 +184,36 @@ document.getElementById('botonActualizar').addEventListener('click', () => {
     }
 });
 
+// RF09: descarga el PDF validando código y documento
+async function descargarRespuesta() {
+    const alerta = document.getElementById('alertaDescarga');
+    const boton = document.getElementById('botonDescargarRespuesta');
+    alerta.classList.add('d-none');
+    boton.disabled = true;
+    try {
+        const respuesta = await fetch('/api/publico/reclamos/respuesta-pdf', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosConsulta)
+        });
+        if (!respuesta.ok) {
+            const error = await respuesta.json().catch(() => ({}));
+            throw new Error(error.mensaje || 'No se pudo descargar la respuesta');
+        }
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(await respuesta.blob());
+        enlace.download = `respuesta-${consultaActual.codigoSeguimiento}.pdf`;
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+    } catch (error) {
+        alerta.textContent = error.message;
+        alerta.classList.remove('d-none');
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+document.getElementById('botonDescargarRespuesta').addEventListener('click', descargarRespuesta);
 document.getElementById('botonVerHistorial').addEventListener('click', () => mostrarSeguimiento(consultaActual));
 document.getElementById('botonVerRespuesta').addEventListener('click', () => mostrarRespuesta(consultaActual));
 

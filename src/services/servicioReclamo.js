@@ -170,9 +170,12 @@ const servicioReclamo = {
         }
 
         const estadoCorreo = await enviarCodigoPorCorreo(registro.idReclamo, registro.codigoSeguimiento, registro.correo);
+        // Fecha guardada en la BD, para la constancia
+        const guardado = await reclamoDAO.buscarPorId(registro.idReclamo);
         return {
             codigoSeguimiento: registro.codigoSeguimiento,
             estado: registro.estado,
+            fechaRegistro: guardado.fechaRegistro,
             correo: estadoCorreo
         };
     }

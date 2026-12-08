@@ -12,8 +12,7 @@ function mostrarConfirmacion(resultado, datos) {
     const codigo = resultado.codigoSeguimiento;
     document.getElementById('codigoGenerado').textContent = codigo;
     document.getElementById('fechaRegistroTexto').textContent =
-        `Registrado el ${apiCliente.formatearFecha(new Date().toISOString().slice(0, 10))} a las ` +
-        new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+        `Registrado el ${apiCliente.formatearFechaHora(resultado.fechaRegistro).replace(' · ', ' a las ')}`;
     document.getElementById('enlaceConsulta').href = `consulta.html?codigo=${encodeURIComponent(codigo)}`;
 
     const mensajeCorreo = datos.correo

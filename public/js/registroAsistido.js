@@ -14,8 +14,9 @@ if (usuarioAsesor) {
         document.getElementById('vistaConfirmacion').classList.remove('d-none');
         document.getElementById('codigoGenerado').textContent = resultado.codigoSeguimiento;
         document.getElementById('fechaRegistroTexto').textContent =
-            `Registrado el ${apiCliente.formatearFecha(new Date().toISOString().slice(0, 10))} a las ` +
-            new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+            `Registrado el ${apiCliente.formatearFechaHora(resultado.fechaRegistro).replace(' · ', ' a las ')}`;
+        // Estado final tras la derivación
+        document.getElementById('estadoConstancia').innerHTML = apiCliente.insigniaEstado(resultado.estado);
         document.getElementById('resumenRegistradoPor').textContent = nombreAsesor;
         document.getElementById('resumenProducto').textContent = datos.productoServicio;
         document.getElementById('resumenCategoria').textContent = datos.categoria;
