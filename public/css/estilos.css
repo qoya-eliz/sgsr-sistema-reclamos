@@ -62,6 +62,30 @@ a {
     opacity: 0.55;
 }
 
+/* Indicador de foco visible al navegar con teclado */
+.btn:focus-visible,
+a:focus-visible,
+.zona-archivos:focus-visible,
+.form-check-input:focus-visible,
+.btn-close:focus-visible {
+    outline: 3px solid var(--verde-hover);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+/* Oculta un elemento sin quitarlo de la accesibilidad */
+.visualmente-oculto {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
 .form-control:focus,
 .form-select:focus {
     border-color: var(--verde-principal);

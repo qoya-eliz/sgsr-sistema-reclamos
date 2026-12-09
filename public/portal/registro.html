@@ -122,16 +122,17 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Evidencias <span class="texto-suave">(opcional)</span></label>
-                                <div class="zona-archivos d-flex align-items-center gap-3" id="zonaArchivos">
-                                    <i class="bi bi-paperclip fs-4"></i>
+                                <div class="zona-archivos d-flex align-items-center gap-3" id="zonaArchivos"
+                                    tabindex="0" role="button" aria-label="Adjuntar evidencias, PDF o JPG, máximo 5 MB por archivo">
+                                    <i class="bi bi-paperclip fs-4" aria-hidden="true"></i>
                                     <div>
                                         <div class="fw-semibold small">Selecciona o arrastra tus archivos</div>
                                         <div class="texto-suave small">PDF o JPG · Hasta 5 MB por archivo</div>
                                     </div>
                                 </div>
-                                <input type="file" id="entradaArchivos" class="d-none" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" multiple>
-                                <div class="lista-archivos" id="listaArchivos"></div>
-                                <div class="text-danger small mt-1" id="error-evidencias"></div>
+                                <input type="file" id="entradaArchivos" class="visualmente-oculto" tabindex="-1" aria-hidden="true" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" multiple>
+                                <div class="lista-archivos" id="listaArchivos" aria-live="polite"></div>
+                                <div class="text-danger small mt-1" id="error-evidencias" aria-live="polite"></div>
                             </div>
                         </div>
 

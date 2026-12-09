@@ -6,7 +6,8 @@
     "scripts": {
         "start": "node src/servidor.js",
         "dev": "node --watch src/servidor.js",
-        "poblar": "node src/scripts/poblar.js"
+        "poblar": "node src/scripts/poblar.js",
+        "test": "node --test"
     },
     "license": "UNLICENSED",
     "private": true,

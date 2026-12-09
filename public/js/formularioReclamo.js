@@ -33,6 +33,13 @@ const formularioReclamo = {
         const zona = document.getElementById('zonaArchivos');
         const entrada = document.getElementById('entradaArchivos');
         zona.addEventListener('click', () => entrada.click());
+        // Enter y Espacio abren el selector
+        zona.addEventListener('keydown', (evento) => {
+            if (evento.key === 'Enter' || evento.key === ' ') {
+                evento.preventDefault();
+                entrada.click();
+            }
+        });
         entrada.addEventListener('change', () => {
             this.agregarArchivos(entrada.files);
             entrada.value = '';
