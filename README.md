@@ -16,7 +16,7 @@ Producto mínimo viable del proyecto universitario **Sistema Web de Gestión y S
    ```bash
    npm install
    ```
-2. Crear la base de datos con el esquema del APF2:
+2. Crear la base de datos con el esquema:
    ```bash
    mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
    ```
@@ -52,7 +52,7 @@ También puedes ejecutar `sql/datos_prueba_completos.sql` en Workbench. En ese c
 - 31 reclamos registrados en las últimas 6 semanas:
   - Están los 7 estados, con 3 a 9 reclamos cada uno.
   - Hay reclamos de los canales WEB y PRESENCIAL.
-  - Hay 6 vencidos y 4 que vencen en los próximos 3 días.
+  - Hay 6 vencidos y 4 que vencen en los próximos 3 días hábiles o menos.
   - Hay 9 cerrados: 3 por cada resultado del dictamen.
   - Hay respuestas OBSERVADA y luego APROBADA.
   - Hay subsanaciones pendientes y subsanaciones ya atendidas.
@@ -96,6 +96,21 @@ Para usar Gmail:
 ### Zona horaria
 
 Node (`process.env.TZ`) y cada conexión de MySQL (`SET time_zone = '-05:00'`) se fijan en hora de Perú, en `src/config/conexionBD.js`. Así las fechas son coherentes aunque el servidor esté en otra zona horaria.
+
+## Distribución
+
+Paquete que se entrega para instalar el sistema en producción:
+
+- Código: `src/`, `public/`, `package.json` y `package-lock.json`.
+- `sql/esquema.sql`: crea la base, las tablas, los triggers, los roles y la categoría "Otros".
+- `sql/datos_iniciales.sql`: crea solo la cuenta del Administrador del Sistema, con contraseña temporal.
+- `.env.example`: plantilla de configuración.
+- `docs/manual_instalacion.md`: requisitos, instalación, publicación, respaldo y actualización.
+- `docs/manual_usuario.md`: uso del sistema por perfil y estados del reclamo.
+
+`sql/datos_prueba_completos.sql` y `npm run poblar` son solo para la demostración; no se ejecutan en producción.
+
+No se entregan `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
 
 ## Relación entre carpetas y patrones
 
@@ -151,8 +166,8 @@ Las operaciones que escriben en varias tablas van en una transacción (`ejecutar
 ├── .env.example
 ├── package.json
 ├── README.md
-├── sql/            esquema.sql (APF2) y datos_prueba_completos.sql (ficticios)
-├── docs/           prototipos_vistas_APF2.pdf
+├── sql/            esquema.sql, datos_iniciales.sql y datos_prueba_completos.sql (ficticios)
+├── docs/           manual_instalacion.md, manual_usuario.md y prototipos_vistas_APF2.pdf
 ├── almacen_evidencias/   (ignorada por git, salvo .gitkeep)
 ├── public/         portal/, panel/, css/, js/   (Vista)
 └── src/            servidor.js, app.js, config/, routes/, middlewares/,

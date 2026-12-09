@@ -1,4 +1,7 @@
--- Script del modelo físico (APF2, apartado 3.6) - Grupo 2
+-- Script del modelo físico - Versión 1.0 - Proyecto final - Grupo 2
+-- Se ejecuta sobre un servidor MySQL 8.0 que aún no tiene la base sgsr_reclamos.
+-- Crea la base, las tablas, los triggers del historial, los roles y la categoría "Otros".
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS sgsr_reclamos
 CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE sgsr_reclamos;
