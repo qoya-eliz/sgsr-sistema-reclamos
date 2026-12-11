@@ -239,7 +239,7 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 ├── .env.example            Plantilla de configuración
 ├── package.json
 ├── sql/                    esquema.sql, datos_iniciales.sql, datos_prueba_completos.sql
-├── docs/                   Manuales y prototipos
+├── docs/                   Manual de usuario y documentación
 ├── almacen_evidencias/     Evidencias subidas (ignorada por git, salvo .gitkeep)
 ├── public/                 Vista: portal/, panel/, css/, js/
 ├── src/
@@ -257,9 +257,7 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 
 ## Documentación
 
-- [Manual de instalación en servidor](docs/manual_instalacion.md): guía opcional para publicar el sistema en un servidor Linux. No es necesaria para ejecutarlo en tu computadora.
 - [Manual de usuario](docs/manual_usuario.md): uso del sistema por perfil y estados del reclamo.
-- [Prototipos de las vistas](docs/prototipos_vistas.pdf).
 - [Paquete de instalación](distribucion/sgsr-reclamos-1.0.0.zip): ZIP para ejecutar el sistema en local, con su propio README y los datos de demostración.
 
 Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
