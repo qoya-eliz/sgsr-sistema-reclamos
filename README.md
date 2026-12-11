@@ -169,8 +169,6 @@ FROM reclamo r JOIN reclamante rc USING (id_reclamo) ORDER BY r.id_reclamo;
 
 El área Seguros no tiene resolutor asignado, por eso sus reclamos quedan en estado Asignado.
 
-> **Producción:** `sql/datos_prueba_completos.sql` y `npm run poblar` son solo para demostración. En producción se usa `sql/datos_iniciales.sql`, que crea únicamente la cuenta del Administrador con contraseña temporal.
-
 ## Ciclo de vida del reclamo
 
 ```mermaid
@@ -238,7 +236,7 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 .
 ├── .env.example            Plantilla de configuración
 ├── package.json
-├── sql/                    esquema.sql, datos_iniciales.sql, datos_prueba_completos.sql
+├── sql/                    esquema.sql y datos_prueba_completos.sql
 ├── docs/                   Manual de usuario y documentación
 ├── almacen_evidencias/     Evidencias subidas (ignorada por git, salvo .gitkeep)
 ├── public/                 Vista: portal/, panel/, css/, js/
