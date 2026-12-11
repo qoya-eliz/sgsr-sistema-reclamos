@@ -27,7 +27,6 @@ Proyecto del curso **Análisis y Diseño de Sistemas de Información** (Grupo 2)
 - [Pruebas](#pruebas)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Documentación](#documentación)
-- [Convención de commits](#convención-de-commits)
 
 ## Características
 
@@ -263,21 +262,6 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 
 Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
 
-## Convención de commits
-
-Los commits siguen el formato [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `tipo(ámbito): descripción en infinitivo`.
-
-| Tipo | Uso |
-|---|---|
-| `feat` | Nueva funcionalidad o caso de uso |
-| `fix` | Corrección de un error |
-| `docs` | Documentación |
-| `test` | Pruebas |
-| `refactor` | Cambio interno sin alterar el comportamiento |
-| `chore` | Mantenimiento: dependencias, configuración |
-
-Ejemplo: `feat(subsanacion): permitir adjuntar evidencias al subsanar una observación`.
-
 ## Equipo y licencia
 
-Proyecto académico del **Grupo 2** del curso Análisis y Diseño de Sistemas de Información. Uso exclusivamente educativo; no tiene licencia de distribución (`UNLICENSED`).
+Proyecto académico del **Grupo 2** del curso Análisis y Diseño de Sistemas de Información. Todos los derechos reservados (ver [LICENSE](LICENSE)). El repositorio es privado y se comparte solo con el docente del curso.

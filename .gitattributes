@@ -1,0 +1,7 @@
+# Normaliza saltos de línea para evitar cambios falsos entre Windows y Linux
+* text=auto eol=lf
+
+# Archivos binarios
+*.pdf binary
+*.jpg binary
+*.png binary
