@@ -5,11 +5,11 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 ![Pruebas](https://img.shields.io/badge/pruebas-11%20aprobadas-brightgreen)
-![Estado](https://img.shields.io/badge/estado-MVP-blue)
+![Versión](https://img.shields.io/badge/versión-1.0.0-blue)
 
-Producto mínimo viable (MVP) del **Sistema Web de Gestión y Seguimiento de Reclamos para el Banco Falabella Perú**. Permite registrar un reclamo, derivarlo al área correcta, atenderlo, visar la respuesta y cerrarlo, con trazabilidad completa y control de plazos.
+Sistema web para que los clientes del **Banco Falabella Perú** registren sus reclamos y les den seguimiento, y para que el personal los gestione de principio a fin. Permite registrar un reclamo por el portal o en agencia, derivarlo al área correcta, atenderlo, visar la respuesta y cerrarlo, con trazabilidad completa y control de plazos.
 
-Proyecto del curso **Análisis y Diseño de Sistemas de Información** (Grupo 2). Implementa los patrones **Capas + MVC + DAO** y la conexión a **MySQL** con JavaScript (Node.js), según el informe APF3 (apartado 3.8.1).
+Desarrollado en el curso **Análisis y Diseño de Sistemas de Información** (Grupo 2) con Node.js, Express y MySQL, bajo los patrones **Capas, MVC y DAO**.
 
 > **Aviso:** es un proyecto exclusivamente académico. **Banco Falabella Perú no nos contrató, no patrocina ni respalda este trabajo, y no tiene ninguna relación con él.** El banco se usa solo como caso de estudio para el curso. Todos los datos de prueba son ficticios y no se usan logotipos ni datos reales del banco.
 
@@ -259,7 +259,7 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 
 - [Manual de instalación](docs/manual_instalacion.md): requisitos, instalación, publicación, respaldo y actualización.
 - [Manual de usuario](docs/manual_usuario.md): uso del sistema por perfil y estados del reclamo.
-- [Prototipos de las vistas (APF2)](docs/prototipos_vistas_APF2.pdf).
+- [Prototipos de las vistas](docs/prototipos_vistas.pdf).
 - [Paquete de instalación](distribucion/sgsr-reclamos-1.0.0.zip): ZIP listo para descomprimir e instalar, con su propio README. Incluye los datos de demostración como opción.
 
 Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).

@@ -1,7 +1,7 @@
 {
     "name": "sgsr-reclamos",
     "version": "1.0.0",
-    "description": "MVP del Sistema Web de Gestión y Seguimiento de Reclamos (proyecto académico, Grupo 2)",
+    "description": "Sistema Web de Gestión y Seguimiento de Reclamos (proyecto académico, Grupo 2)",
     "main": "src/servidor.js",
     "scripts": {
         "start": "node src/servidor.js",
