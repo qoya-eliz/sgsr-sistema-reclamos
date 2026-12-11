@@ -257,10 +257,10 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 
 ## Documentación
 
-- [Manual de instalación](docs/manual_instalacion.md): requisitos, instalación, publicación, respaldo y actualización.
+- [Manual de instalación en servidor](docs/manual_instalacion.md): guía opcional para publicar el sistema en un servidor Linux. No es necesaria para ejecutarlo en tu computadora.
 - [Manual de usuario](docs/manual_usuario.md): uso del sistema por perfil y estados del reclamo.
 - [Prototipos de las vistas](docs/prototipos_vistas.pdf).
-- [Paquete de instalación](distribucion/sgsr-reclamos-1.0.0.zip): ZIP listo para descomprimir e instalar, con su propio README. Incluye los datos de demostración como opción.
+- [Paquete de instalación](distribucion/sgsr-reclamos-1.0.0.zip): ZIP para ejecutar el sistema en local, con su propio README y los datos de demostración.
 
 Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
 
