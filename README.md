@@ -11,7 +11,7 @@ Producto mínimo viable (MVP) del **Sistema Web de Gestión y Seguimiento de Rec
 
 Proyecto del curso **Análisis y Diseño de Sistemas de Información** (Grupo 2). Implementa los patrones **Capas + MVC + DAO** y la conexión a **MySQL** con JavaScript (Node.js), según el informe APF3 (apartado 3.8.1).
 
-> **Aviso:** es un proyecto académico. Todos los datos de prueba son ficticios y no se usan logotipos ni datos reales del banco.
+> **Aviso:** es un proyecto exclusivamente académico. **Banco Falabella Perú no nos contrató, no patrocina ni respalda este trabajo, y no tiene ninguna relación con él.** El banco se usa solo como caso de estudio para el curso. Todos los datos de prueba son ficticios y no se usan logotipos ni datos reales del banco.
 
 ## Contenido
 
