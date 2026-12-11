@@ -1,175 +1,283 @@
-# Sistema Web de Gestión y Seguimiento de Reclamos (MVP)
+# Sistema Web de Gestión y Seguimiento de Reclamos (SGSR)
 
-Producto mínimo viable del proyecto universitario **Sistema Web de Gestión y Seguimiento de Reclamos para el Banco Falabella Perú** (curso Análisis y Diseño de Sistemas de Información, grupo 2). Demuestra los patrones **Capas + MVC + DAO** y la conexión a **MySQL** con JavaScript (Node.js), según el informe APF3 (apartado 3.8.1).
+![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![Pruebas](https://img.shields.io/badge/pruebas-11%20aprobadas-brightgreen)
+![Estado](https://img.shields.io/badge/estado-MVP-blue)
 
-> Proyecto académico. Todos los datos de prueba son **ficticios** y no usa logotipos ni datos reales del banco.
+Producto mínimo viable (MVP) del **Sistema Web de Gestión y Seguimiento de Reclamos para el Banco Falabella Perú**. Permite registrar un reclamo, derivarlo al área correcta, atenderlo, visar la respuesta y cerrarlo, con trazabilidad completa y control de plazos.
 
-## Requisitos
+Proyecto del curso **Análisis y Diseño de Sistemas de Información** (Grupo 2). Implementa los patrones **Capas + MVC + DAO** y la conexión a **MySQL** con JavaScript (Node.js), según el informe APF3 (apartado 3.8.1).
 
-- Node.js LTS (se probó con v24)
-- MySQL 8.0 o superior (por el collation `utf8mb4_0900_ai_ci` y las restricciones `CHECK`)
-- Cliente `mysql` o MySQL Workbench (el script del esquema usa `DELIMITER`, por eso no se carga desde Node)
+> **Aviso:** es un proyecto académico. Todos los datos de prueba son ficticios y no se usan logotipos ni datos reales del banco.
 
-## Instalación
+## Contenido
 
-1. Instalar dependencias:
-   ```bash
-   npm install
-   ```
-2. Crear la base de datos con el esquema:
-   ```bash
-   mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
-   ```
-3. Copiar `.env.example` a `.env` y completar los valores (usuario y clave de MySQL, `JWT_SECRETO`).
-   Si la clave contiene `#`, escríbela entre comillas: `BD_CLAVE="mi#clave"`.
-4. Cargar los datos de prueba (ver la sección siguiente):
-   ```bash
-   npm run poblar
-   ```
-5. Iniciar el servidor:
-   ```bash
-   npm start        # o: npm run dev  (reinicia al guardar, usa node --watch)
-   ```
-6. Abrir `http://localhost:3000` (portal público) o `http://localhost:3000/panel` (personal).
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Arquitectura](#arquitectura)
+- [Inicio rápido](#inicio-rápido)
+- [Configuración](#configuración)
+- [Datos y usuarios de prueba](#datos-y-usuarios-de-prueba)
+- [Ciclo de vida del reclamo](#ciclo-de-vida-del-reclamo)
+- [Casos de uso](#casos-de-uso)
+- [Reglas de negocio](#reglas-de-negocio)
+- [Pruebas](#pruebas)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Documentación](#documentación)
+- [Convención de commits](#convención-de-commits)
 
-## Datos de prueba
+## Características
 
-Todos los datos son **ficticios** (`-- DATOS FICTICIOS DE PRUEBA` en el script) y las fechas son relativas al día en que se cargan.
+- **Portal público** para registrar un reclamo (con evidencias en PDF o JPG), consultarlo con código y documento, subsanar observaciones y descargar la respuesta visada en PDF.
+- **Panel del personal** con cinco perfiles y opciones según el rol: Asesor de Atención, Analista de Triaje, Analista Resolutor, Supervisor de Cumplimiento y Administrador.
+- **Flujo completo** de registro, derivación, atención, observación, respuesta, visado y cierre.
+- **Plazos automáticos:** vencimiento a 15 días hábiles desde el registro.
+- **Trazabilidad:** cada cambio de estado queda en un historial que la base de datos no permite modificar ni borrar.
+- **Reportes** por categoría y estado, tiempos de atención y vencimientos, con exportación a CSV.
+- **Administración** de usuarios, roles y categorías con eliminación lógica.
+- **Notificaciones por correo** opcionales, con modo de prueba para no escribir a direcciones reales.
 
-**Orden de ejecución** (siempre sobre una base recién creada):
+## Tecnologías
 
-1. `sql/esquema.sql`: crea la base, los roles y la categoría "Otros".
-2. `npm run poblar`: ejecuta `sql/datos_prueba_completos.sql` en una transacción y crea los archivos de evidencia (PDF y JPG pequeños con el texto "Evidencia de prueba") en `almacen_evidencias/`.
+| Capa | Tecnología |
+|---|---|
+| Servidor | Node.js, Express 5 |
+| Base de datos | MySQL 8.0+ (`mysql2/promise`, consultas parametrizadas) |
+| Autenticación | JWT (`jsonwebtoken`) y contraseñas con `bcrypt` |
+| Archivos y documentos | `multer` (evidencias), `pdfkit` (respuesta en PDF) |
+| Correo | `nodemailer` |
+| Interfaz | HTML5, CSS3, JavaScript con `fetch` y Bootstrap 5 (CDN) |
+| Pruebas | Ejecutor nativo de Node (`node --test`) |
 
-Para empezar de cero, vuelve a ejecutar el paso 1, que necesita antes `DROP DATABASE sgsr_reclamos;`, y luego el paso 2. Si la base ya tiene usuarios, `npm run poblar` se detiene y no duplica datos.
+## Arquitectura
 
-También puedes ejecutar `sql/datos_prueba_completos.sql` en Workbench. En ese caso las filas de `evidencia` se crean, pero sus archivos no existen, y al abrir una evidencia el panel muestra "El archivo no está disponible".
+Patrones **Capas + MVC + DAO**. Flujo de una petición:
 
-**Contenido:**
+```
+public/js → routes → middlewares → controllers → services (+ models) → dao → MySQL
+```
 
-- 4 áreas: Tarjetas, Créditos, Cuentas y Seguros.
-- 7 categorías: 6 con derivación a un área y "Otros", que va a triaje.
-- 31 reclamos registrados en las últimas 6 semanas:
-  - Están los 7 estados, con 3 a 9 reclamos cada uno.
-  - Hay reclamos de los canales WEB y PRESENCIAL.
-  - Hay 6 vencidos y 4 que vencen en los próximos 3 días hábiles o menos.
-  - Hay 9 cerrados: 3 por cada resultado del dictamen.
-  - Hay respuestas OBSERVADA y luego APROBADA.
-  - Hay subsanaciones pendientes y subsanaciones ya atendidas.
-- Cada reclamo tiene un historial coherente con su estado: acciones en orden y fechas crecientes.
-- Los reclamos en estado REGISTRADO representan casos aún sin derivar. En el sistema real ese estado dura solo un instante, porque el registro deriva el reclamo en la misma transacción.
+| Patrón | Carpeta | Responsabilidad |
+|---|---|---|
+| **Vista** | `public/` | Portal público y panel del personal |
+| **Controlador** | `src/controllers/`, `src/routes/`, `src/middlewares/` | Reciben la petición HTTP y llaman a un servicio. Nunca llaman a un DAO |
+| **Modelo** | `src/models/`, `src/services/` | Entidades y reglas de negocio: transiciones de estado, validaciones, plazos y transacciones |
+| **DAO** | `src/dao/` | Único lugar con SQL. Un archivo por tabla |
 
-Los códigos de seguimiento de prueba terminan en `-PRB001` … `-PRB031`. Para consultar uno en el portal, busca su documento:
+Las operaciones que escriben en varias tablas se ejecutan en una transacción (`ejecutarTransaccion` en `src/config/conexionBD.js`). Cada DAO recibe la conexión como último parámetro y, si no la recibe, usa el pool.
+
+## Inicio rápido
+
+### Requisitos
+
+- Node.js LTS (probado con v24).
+- MySQL 8.0 o superior, por el collation `utf8mb4_0900_ai_ci` y las restricciones `CHECK`.
+- Cliente `mysql` o MySQL Workbench. El script del esquema usa `DELIMITER`, por eso no se carga desde Node.
+
+### Instalación
+
+```bash
+# 1. Clonar e instalar dependencias
+git clone https://github.com/qoya-eliz/analisis_prueba001.git
+cd analisis_prueba001
+npm install
+
+# 2. Crear la base de datos (esquema, triggers, roles y categoría "Otros")
+mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
+
+# 3. Crear el archivo de configuración y completar sus valores
+cp .env.example .env
+
+# 4. Cargar datos de prueba (opcional, solo para demostración)
+npm run poblar
+
+# 5. Iniciar el servidor
+npm start          # o: npm run dev  (reinicia al guardar)
+```
+
+Después abre:
+
+| Dirección | Contenido |
+|---|---|
+| `http://localhost:3000` | Portal público |
+| `http://localhost:3000/panel` | Panel del personal |
+
+## Configuración
+
+Copia `.env.example` a `.env` y completa los valores. El archivo `.env` está en `.gitignore` y **nunca debe subirse al repositorio**.
+
+| Variable | Descripción | Valor por defecto |
+|---|---|---|
+| `PUERTO` | Puerto del servidor | `3000` |
+| `BD_HOST`, `BD_PUERTO` | Servidor y puerto de MySQL | `localhost`, `3306` |
+| `BD_USUARIO`, `BD_CLAVE` | Credenciales de MySQL | — |
+| `BD_NOMBRE` | Nombre de la base de datos | `sgsr_reclamos` |
+| `JWT_SECRETO` | Clave para firmar los tokens | — |
+| `JWT_EXPIRACION` | Duración de la sesión | `8h` |
+| `SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE` | Servidor de correo (opcional) | — |
+| `CORREO_REMITENTE` | Remitente de los correos (opcional) | — |
+| `CORREO_DESTINO_PRUEBA` | Si tiene valor, todos los correos van solo a esa dirección | — |
+
+Si la clave de MySQL contiene `#`, escríbela entre comillas: `BD_CLAVE="mi#clave"`.
+
+<details>
+<summary><strong>Correo con Gmail</strong></summary>
+
+Si las variables `SMTP_*` y `CORREO_REMITENTE` están vacías, el sistema no envía correos y lo anota en el historial. Un fallo de correo nunca impide registrar ni cerrar un reclamo.
+
+1. En la cuenta remitente, activa la verificación en 2 pasos.
+2. Crea una **contraseña de aplicación** en <https://myaccount.google.com/apppasswords>.
+3. En `.env`, define `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, `SMTP_USUARIO=<cuenta>`, `SMTP_CLAVE=<contraseña de aplicación sin espacios>` y `CORREO_REMITENTE="Sistema de Reclamos <cuenta>"`.
+
+**Modo prueba:** con `CORREO_DESTINO_PRUEBA` definido, todos los correos se envían solo a esa dirección y el asunto indica el destinatario original. Úsalo siempre con los datos ficticios.
+
+</details>
+
+**Zona horaria:** Node (`process.env.TZ`) y cada conexión de MySQL (`SET time_zone = '-05:00'`) se fijan en hora de Perú en `src/config/conexionBD.js`, para que las fechas sean coherentes aunque el servidor esté en otra zona.
+
+## Datos y usuarios de prueba
+
+Orden de ejecución, siempre sobre una base recién creada:
+
+1. `sql/esquema.sql` crea la base, las tablas, los triggers, los roles y la categoría "Otros".
+2. `npm run poblar` ejecuta `sql/datos_prueba_completos.sql` en una transacción y crea las evidencias de ejemplo en `almacen_evidencias/`.
+
+Para empezar de cero, ejecuta `DROP DATABASE sgsr_reclamos;` y repite los dos pasos. Si la base ya tiene usuarios, `npm run poblar` se detiene y no duplica datos.
+
+**Contenido de los datos de prueba:** 4 áreas, 7 categorías y 31 reclamos de las últimas 6 semanas, con los 7 estados, canales WEB y PRESENCIAL, casos vencidos y por vencer, y los tres resultados de dictamen. Los códigos de prueba terminan en `-PRB001` … `-PRB031`. Para consultar uno en el portal necesitas su documento:
 
 ```sql
 SELECT r.codigo_seguimiento, r.estado, rc.numero_documento
 FROM reclamo r JOIN reclamante rc USING (id_reclamo) ORDER BY r.id_reclamo;
 ```
 
-### Usuarios de prueba (ficticios, contraseña `Clave123*`)
+**Usuarios de prueba** (ficticios, contraseña `Clave123*`):
 
 | Rol | Correo | Área |
 |---|---|---|
-| Administrador del Sistema | admin@ejemplo.com | - |
-| Supervisor de Cumplimiento | supervisor@ejemplo.com | - |
-| Analista de Triaje | triaje@ejemplo.com | - |
-| Asesor de Atención | asesor@ejemplo.com | - |
+| Administrador del Sistema | admin@ejemplo.com | — |
+| Supervisor de Cumplimiento | supervisor@ejemplo.com | — |
+| Analista de Triaje | triaje@ejemplo.com | — |
+| Asesor de Atención | asesor@ejemplo.com | — |
 | Analista Resolutor | resolutor.tarjetas@ejemplo.com | Tarjetas |
 | Analista Resolutor | resolutor.creditos@ejemplo.com | Créditos |
 | Analista Resolutor | resolutor.cuentas@ejemplo.com | Cuentas |
-| Asesor de Atención (**inactivo**, no puede iniciar sesión) | inactivo@ejemplo.com | - |
+| Asesor de Atención (**inactivo**, no puede ingresar) | inactivo@ejemplo.com | — |
 
-El área Seguros no tiene un resolutor asignado, por eso sus reclamos se quedan en estado Asignado.
+El área Seguros no tiene resolutor asignado, por eso sus reclamos quedan en estado Asignado.
 
-### Correo (opcional)
+> **Producción:** `sql/datos_prueba_completos.sql` y `npm run poblar` son solo para demostración. En producción se usa `sql/datos_iniciales.sql`, que crea únicamente la cuenta del Administrador con contraseña temporal.
 
-Si las variables `SMTP_*` y `CORREO_REMITENTE` están vacías, `servicioCorreo` no envía nada y devuelve `{ enviado: false, detalle: 'Correo no configurado' }`. El resultado (enviado, fallido u omitido) se anota en el historial del reclamo y nunca impide el registro ni el cierre.
+## Ciclo de vida del reclamo
 
-Para usar Gmail:
+```mermaid
+stateDiagram-v2
+    [*] --> REGISTRADO
+    REGISTRADO --> EN_REVISION: categoría "Otros"
+    REGISTRADO --> ASIGNADO: categoría con área
+    EN_REVISION --> ASIGNADO: triaje deriva
+    ASIGNADO --> EN_ATENCION
+    EN_ATENCION --> EN_OBSERVACION: pide subsanación
+    EN_OBSERVACION --> EN_ATENCION: cliente subsana
+    EN_ATENCION --> RESPONDIDO: registra respuesta
+    RESPONDIDO --> EN_ATENCION: supervisor devuelve
+    RESPONDIDO --> CERRADO: supervisor aprueba
+    CERRADO --> [*]
+```
 
-1. En la cuenta remitente, activa la verificación en 2 pasos.
-2. Crea una **contraseña de aplicación** en https://myaccount.google.com/apppasswords.
-3. Escribe en `.env` (nunca en `.env.example`) estas variables: `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, `SMTP_USUARIO=<cuenta>`, `SMTP_CLAVE=<contraseña de aplicación sin espacios>` y `CORREO_REMITENTE="Sistema de Reclamos <cuenta>"`.
-
-**Modo prueba:** si `CORREO_DESTINO_PRUEBA` tiene valor, todos los correos se envían solo a esa dirección, y el asunto indica cuál era el destinatario original. Úsalo siempre con los datos ficticios, porque sus correos `@ejemplo.com` podrían existir.
-
-### Zona horaria
-
-Node (`process.env.TZ`) y cada conexión de MySQL (`SET time_zone = '-05:00'`) se fijan en hora de Perú, en `src/config/conexionBD.js`. Así las fechas son coherentes aunque el servidor esté en otra zona horaria.
-
-## Distribución
-
-Paquete que se entrega para instalar el sistema en producción:
-
-- Código: `src/`, `public/`, `package.json` y `package-lock.json`.
-- `sql/esquema.sql`: crea la base, las tablas, los triggers, los roles y la categoría "Otros".
-- `sql/datos_iniciales.sql`: crea solo la cuenta del Administrador del Sistema, con contraseña temporal.
-- `.env.example`: plantilla de configuración.
-- `docs/manual_instalacion.md`: requisitos, instalación, publicación, respaldo y actualización.
-- `docs/manual_usuario.md`: uso del sistema por perfil y estados del reclamo.
-
-`sql/datos_prueba_completos.sql` y `npm run poblar` son solo para la demostración; no se ejecutan en producción.
-
-No se entregan `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
-
-## Relación entre carpetas y patrones
-
-| Patrón | Carpeta | Responsabilidad |
-|---|---|---|
-| **Vista** | `public/` | HTML5, CSS3, JavaScript con `fetch` y Bootstrap 5 (CDN). Portal público y panel del personal |
-| **Controlador** | `src/controllers/` (+ `src/routes/`, `src/middlewares/`) | Reciben la petición HTTP y llaman a un servicio. Nunca llaman a un DAO |
-| **Modelo** | `src/models/` + `src/services/` | Entidades y reglas de negocio (transiciones de estado, validaciones, plazos, transacciones) |
-| **DAO** | `src/dao/` | Único lugar con sentencias SQL (parametrizadas con `?`, mysql2/promise). Un archivo por tabla |
-
-Flujo de una petición: `public/js` → `routes` → `middlewares` → `controllers` → `services` (+ `models`) → `dao` → MySQL.
-
-Las operaciones que escriben en varias tablas van en una transacción (`ejecutarTransaccion` en `src/config/conexionBD.js`); la conexión se pasa como último parámetro a cada DAO y, si no se pasa, el DAO usa el pool.
+Las transiciones se validan en `src/models/Reclamo.js`; una transición no permitida lanza `ErrorNegocio` (HTTP 409).
 
 ## Casos de uso
 
-| CU | Descripción | Actor | Vista |
-|---|---|---|---|
-| CU01 | Registrar reclamo: portal público (canal WEB) o registro asistido (canal PRESENCIAL) | Cliente, Asesor de Atención | `portal/registro.html`, `panel/registro-asistido.html` |
-| CU02 | Consultar reclamo con código + documento y, si está cerrado, descargar la respuesta visada en PDF (RF09) | Cliente | `portal/consulta.html` |
-| CU03 | Subsanar observación adjuntando PDF o JPG (máx. 5 MB) | Cliente | `portal/consulta.html` |
-| CU04 | Iniciar sesión (JWT con `idUsuario`, `rol`, `idArea`) | Personal interno | `panel/login.html` |
-| CU05 | Bandeja y consulta por criterios, con alcance por rol | Personal interno | `panel/bandeja.html` |
-| CU06 | Derivar un reclamo de "Otros" a un área resolutora | Analista de Triaje | `panel/bandeja.html` (botón "Derivar") |
-| CU07 | Atender reclamo | Analista Resolutor | `panel/atencion.html` |
-| CU08 | Solicitar subsanación al cliente | Analista Resolutor | `panel/atencion.html` |
-| CU09 | Registrar respuesta | Analista Resolutor | `panel/respuesta.html` |
-| CU10 | Visar respuesta (aprobar o devolver) | Supervisor de Cumplimiento | `panel/visado.html` |
-| CU11 | Reportes por categoría y estado, tiempos de atención y vencimientos, con exportación a CSV | Supervisor, Administrador | `panel/reportes.html` |
-| CU12 | Administrar usuarios y roles (crear, modificar, desactivar o reactivar) | Administrador | `panel/usuarios.html` |
-| CU13 | Actualizar categorías y su regla de derivación (crear, modificar, desactivar o reactivar) | Administrador | `panel/categorias.html` |
+| CU | Descripción | Actor |
+|---|---|---|
+| CU01 | Registrar reclamo, por el portal (canal WEB) o con registro asistido (canal PRESENCIAL) | Cliente, Asesor de Atención |
+| CU02 | Consultar reclamo con código y documento; si está cerrado, descargar la respuesta visada en PDF | Cliente |
+| CU03 | Subsanar una observación adjuntando PDF o JPG (máx. 5 MB) | Cliente |
+| CU04 | Iniciar sesión (JWT con `idUsuario`, `rol` e `idArea`) | Personal interno |
+| CU05 | Bandeja y consulta por criterios, con alcance según el rol | Personal interno |
+| CU06 | Derivar un reclamo de "Otros" a un área resolutora | Analista de Triaje |
+| CU07 | Atender reclamo | Analista Resolutor |
+| CU08 | Solicitar subsanación al cliente | Analista Resolutor |
+| CU09 | Registrar respuesta | Analista Resolutor |
+| CU10 | Visar la respuesta (aprobar o devolver) | Supervisor de Cumplimiento |
+| CU11 | Reportes por categoría y estado, tiempos y vencimientos, con exportación a CSV | Supervisor, Administrador |
+| CU12 | Administrar usuarios y roles | Administrador |
+| CU13 | Actualizar categorías y su regla de derivación | Administrador |
 
-## Reglas de negocio implementadas
+## Reglas de negocio
 
-- Estados y transiciones en `src/models/Reclamo.js`; una transición no permitida lanza `ErrorNegocio` (HTTP 409).
-- Cada cambio de estado se anota en `historial_reclamo` dentro de la misma transacción (el esquema impide modificar o borrar el historial).
-- Código de seguimiento `RCL-AAAAMMDD-XXXXXX`; si choca con la clave única se reintenta.
-- `fecha_vencimiento` = 15 días hábiles (lunes a viernes). Es un **supuesto del proyecto**, configurable en `DIAS_HABILES_PLAZO` de `src/services/servicioPlazo.js`.
-- Evidencias: solo PDF o JPG, máximo 5 MB por archivo (hasta 5 archivos); se guardan en `almacen_evidencias/` y la BD guarda solo la ruta. Si el registro falla, se hace rollback y se borran los archivos ya guardados.
-- La validación del formulario se hace en el navegador y se repite en el servidor; no se consulta ningún servicio externo para validar la identidad.
-- La consulta pública responde con un mensaje genérico si falla el código o el documento, y no expone datos internos del personal.
-- **Eliminación lógica:** los usuarios y las categorías se desactivan, no se borran. Una categoría inactiva no aparece en el registro, pero sus reclamos se conservan. El Administrador no puede desactivar su propia cuenta ni quitarse el rol de Administrador.
+- **Historial inmutable:** cada cambio de estado se anota en `historial_reclamo` dentro de la misma transacción, y los triggers de la base impiden modificar o borrar esas filas.
+- **Código de seguimiento:** formato `RCL-AAAAMMDD-XXXXXX`; si choca con la clave única, se reintenta.
+- **Plazo:** `fecha_vencimiento` es 15 días hábiles (lunes a viernes). Es un supuesto del proyecto, configurable en `DIAS_HABILES_PLAZO` de `src/services/servicioPlazo.js`.
+- **Evidencias:** solo PDF o JPG, máximo 5 MB por archivo y hasta 5 archivos. Se guardan en `almacen_evidencias/` y la base guarda solo la ruta. Si el registro falla, se hace rollback y se borran los archivos ya guardados.
+- **Validación:** se hace en el navegador y se repite en el servidor. No se consulta ningún servicio externo para validar identidad.
+- **Consulta pública:** si falla el código o el documento, responde con un mensaje genérico y no expone datos del personal.
+- **Eliminación lógica:** los usuarios y las categorías se desactivan, no se borran. Una categoría inactiva no aparece en el registro, pero conserva sus reclamos.
+- **Administrador:** no puede desactivar su propia cuenta ni quitarse el rol de Administrador.
 - **Sesión:** una cuenta desactivada pierde la sesión de inmediato, porque `verificarToken` comprueba en cada petición que el usuario siga activo.
-- **Categorías:** respetan `ck_categoria_derivacion`. Una categoría con triaje no tiene área; una sin triaje tiene un área activa.
-- **Subsanación:** solo puede haber una solicitud pendiente por reclamo. Si la subsanación del cliente falla, se hace rollback y se borran los archivos ya guardados.
-- **Reportes:** solo muestran datos agregados o el código de seguimiento, nunca datos del reclamante. El periodo se filtra por la fecha de registro. Los tiempos de atención se miden en días calendario entre el registro y el cierre.
-- Errores de negocio: `ErrorNegocio(mensaje, codigoHttp)` gestionado por `manejarErrores.js`, que responde `{ mensaje }`.
+- **Categorías:** una categoría con triaje no tiene área; una sin triaje tiene un área activa (`ck_categoria_derivacion`).
+- **Subsanación:** solo puede haber una solicitud pendiente por reclamo.
+- **Reportes:** muestran solo datos agregados o el código de seguimiento, nunca datos del reclamante. Los tiempos se miden en días calendario entre el registro y el cierre.
+- **Errores de negocio:** `ErrorNegocio(mensaje, codigoHttp)` lo gestiona `manejarErrores.js`, que responde `{ mensaje }`.
 
-## Estructura
+## Pruebas
+
+```bash
+npm test
+```
+
+Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test.js`). Cubren las transiciones de estado del reclamo, la validación del modelo de respuesta (CU09 y CU10) y el cálculo del plazo de 15 días hábiles (11 pruebas). Las pruebas no necesitan base de datos.
+
+## Estructura del repositorio
 
 ```
 .
-├── .env.example
+├── .env.example            Plantilla de configuración
 ├── package.json
-├── README.md
-├── sql/            esquema.sql, datos_iniciales.sql y datos_prueba_completos.sql (ficticios)
-├── docs/           manual_instalacion.md, manual_usuario.md y prototipos_vistas_APF2.pdf
-├── almacen_evidencias/   (ignorada por git, salvo .gitkeep)
-├── public/         portal/, panel/, css/, js/   (Vista)
-└── src/            servidor.js, app.js, config/, routes/, middlewares/,
-                    controllers/, services/, models/, dao/, scripts/
+├── sql/                    esquema.sql, datos_iniciales.sql, datos_prueba_completos.sql
+├── docs/                   Manuales y prototipos
+├── almacen_evidencias/     Evidencias subidas (ignorada por git, salvo .gitkeep)
+├── public/                 Vista: portal/, panel/, css/, js/
+├── src/
+│   ├── servidor.js, app.js
+│   ├── config/             Conexión a MySQL y transacciones
+│   ├── routes/             rutasPublicas, rutasInternas
+│   ├── middlewares/        Token, rol, errores y subida de archivos
+│   ├── controllers/        Un controlador por caso de uso
+│   ├── services/           Reglas de negocio
+│   ├── models/             Reclamo, Reclamante, Respuesta, Rol
+│   ├── dao/                Acceso a datos, un archivo por tabla
+│   └── scripts/            Carga de datos de prueba
+└── test/                   Pruebas unitarias
 ```
+
+## Documentación
+
+- [Manual de instalación](docs/manual_instalacion.md): requisitos, instalación, publicación, respaldo y actualización.
+- [Manual de usuario](docs/manual_usuario.md): uso del sistema por perfil y estados del reclamo.
+- [Prototipos de las vistas (APF2)](docs/prototipos_vistas_APF2.pdf).
+
+Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
+
+## Convención de commits
+
+Los commits siguen el formato [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/): `tipo(ámbito): descripción en infinitivo`.
+
+| Tipo | Uso |
+|---|---|
+| `feat` | Nueva funcionalidad o caso de uso |
+| `fix` | Corrección de un error |
+| `docs` | Documentación |
+| `test` | Pruebas |
+| `refactor` | Cambio interno sin alterar el comportamiento |
+| `chore` | Mantenimiento: dependencias, configuración |
+
+Ejemplo: `feat(subsanacion): permitir adjuntar evidencias al subsanar una observación`.
+
+## Equipo y licencia
+
+Proyecto académico del **Grupo 2** del curso Análisis y Diseño de Sistemas de Información. Uso exclusivamente educativo; no tiene licencia de distribución (`UNLICENSED`).
