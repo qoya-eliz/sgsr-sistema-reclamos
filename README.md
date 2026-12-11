@@ -80,8 +80,8 @@ Las operaciones que escriben en varias tablas se ejecutan en una transacción (`
 
 ```bash
 # 1. Clonar e instalar dependencias
-git clone https://github.com/qoya-eliz/analisis_prueba001.git
-cd analisis_prueba001
+git clone https://github.com/qoya-eliz/sgsr-sistema-reclamos.git
+cd sgsr-sistema-reclamos
 npm install
 
 # 2. Crear la base de datos (esquema, triggers, roles y categoría "Otros")
@@ -266,4 +266,4 @@ Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --
 
 ## Equipo y licencia
 
-Proyecto académico del **Grupo 2** del curso Análisis y Diseño de Sistemas de Información. Todos los derechos reservados (ver [LICENSE](LICENSE)). El repositorio es privado y se comparte solo con el docente del curso.
+Proyecto académico del **Grupo 2** del curso Análisis y Diseño de Sistemas de Información. Todos los derechos reservados (ver [LICENSE](LICENSE)). El código se publica solo para su evaluación académica: puede consultarse, pero no usarse, copiarse ni redistribuirse sin autorización de sus autores.
