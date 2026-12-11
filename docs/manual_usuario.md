@@ -158,7 +158,7 @@ Los reportes muestran datos agregados y códigos de seguimiento, nunca datos per
 3. **Modificar:** pulsar **Editar** para cambiar datos, rol o área.
 4. **Desactivar o reactivar:** pulsar **Desactivar** o **Reactivar**. Desactivar no borra la cuenta ni su historial, y cierra su sesión.
 
-El Administrador no puede desactivar su propia cuenta ni quitarse el rol de Administrador. El panel no permite cambiar contraseñas de cuentas existentes; ese cambio lo hace el área de TI según el manual de instalación.
+El Administrador no puede desactivar su propia cuenta ni quitarse el rol de Administrador. El panel no permite cambiar contraseñas de cuentas existentes; ese cambio lo hace el área de TI.
 
 ### 8.2 Categorías
 
