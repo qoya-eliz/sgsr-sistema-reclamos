@@ -86,6 +86,7 @@ npm install
 
 # 2. Crear la base de datos (esquema, triggers, roles y categoría "Otros")
 mysql -u root -p --default-character-set=utf8mb4 < sql/esquema.sql
+# En PowerShell el símbolo < no funciona; usa: mysql -u root -p --default-character-set=utf8mb4 -e "source sql/esquema.sql"
 
 # 3. Crear el archivo de configuración y completar sus valores
 cp .env.example .env
@@ -259,6 +260,7 @@ Ejecuta las pruebas unitarias con el ejecutor nativo de Node (`test/modelos.test
 - [Manual de instalación](docs/manual_instalacion.md): requisitos, instalación, publicación, respaldo y actualización.
 - [Manual de usuario](docs/manual_usuario.md): uso del sistema por perfil y estados del reclamo.
 - [Prototipos de las vistas (APF2)](docs/prototipos_vistas_APF2.pdf).
+- [Paquete de instalación](distribucion/sgsr-reclamos-1.0.0.zip): ZIP listo para descomprimir e instalar, con su propio README. Incluye los datos de demostración como opción.
 
 Al entregar el sistema no se incluyen `node_modules/` (se instala con `npm ci --omit=dev`), `.env` (contiene claves) ni `almacen_evidencias/` (contiene archivos de reclamantes).
 
